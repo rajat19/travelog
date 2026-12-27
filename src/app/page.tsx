@@ -90,10 +90,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== Boarding pass: one stamp per country, on an open passport spread ===== */}
-      <section id="boarding-pass" className="far-wrap far-section">
+      {/* ===== Passport stamps: one stamp per country, on an open passport spread ===== */}
+      <section id="passport-stamps" className="far-wrap far-section">
         <header className="far-section__head">
-          <h2 className="atlas-display">Boarding pass</h2>
+          <h2 className="atlas-display">Passport stamps</h2>
           <p className="atlas-mono">
             One stamp per country, dated at first arrival · each opens its sheet
           </p>
@@ -101,7 +101,7 @@ export default function Home() {
         <div className="far-spread">
           {[stamped.slice(0, half), stamped.slice(half)].map((page, p) => (
             <div key={p} className="far-spread__page">
-              <p className="far-spread__no atlas-mono">Boarding pass · {12 + p}</p>
+              <p className="far-spread__no atlas-mono">Passport stamps · {12 + p}</p>
               <ul className="far-entries">
                 {page.map((country) => {
                   const i = stamped.indexOf(country);

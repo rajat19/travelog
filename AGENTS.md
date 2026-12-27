@@ -57,7 +57,7 @@ travelog/
 ├── src/
 │   ├── app/                       # Next.js App Router pages
 │   │   ├── layout.tsx             # Root layout (fonts, ThemeProvider, Masthead, GlobeDock, footer)
-│   │   ├── page.tsx               # Home (hero globe, places, boarding pass, journey, gazetteer)
+│   │   ├── page.tsx               # Home (hero globe, places, passport stamps, journey, gazetteer)
 │   │   ├── globals.css            # Tailwind imports, the two DaisyUI themes, base rules
 │   │   ├── atlas.css              # The Field Atlas look: .atlas-* and .far-* classes
 │   │   ├── country/[slug]/page.tsx

@@ -8,7 +8,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { TransitionLink } from './TransitionLink';
 
 // Each links to the home page section whose id is the name in kebab case.
-const sections = ['Places', 'Boarding pass', 'Journey', 'Gazetteer'];
+const sections = ['Places', 'Passport stamps', 'Journey', 'Gazetteer'];
 
 /** The site header: wordmark, the atlas's sections, then search and the day/night switch. */
 export function Masthead({ note }: { note: string }) {
