@@ -1,0 +1,173 @@
+/* ============================================================
+   Globe study — one live globe shared by every page.
+   Borrows the Field Atlas palette and type (atlas.css); the canvas
+   reads --color-* tokens, so it re-skins with any direction.
+   ============================================================ */
+
+.globe-shell {
+  /* Night-side shading: ink on paper by day, deeper shadow on the night chart. */
+  --globe-shade: oklch(0.24 0.035 258 / 0.13);
+  display: grid;
+  min-height: calc(100svh - 2.5rem);
+}
+
+[data-theme='golden-hour-dark'] .globe-shell {
+  --globe-shade: oklch(0 0 0 / 0.42);
+}
+
+/* The stage: full-bleed on small screens, pinned to the right half on wide ones. */
+.globe-stage {
+  position: relative;
+  height: 62svh;
+  overflow: hidden;
+  border-bottom: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+.globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Vertical swipes still scroll the page; sideways drags turn the globe. */
+  touch-action: pan-y;
+}
+
+.globe-canvas:active {
+  cursor: grabbing;
+}
+
+.globe-controls {
+  position: absolute;
+  inset: 1rem 1rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.globe-controls > * {
+  pointer-events: auto;
+}
+
+.globe-controls [role='group'] {
+  display: flex;
+}
+
+.globe-controls button {
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  border: 1px solid var(--color-base-content);
+  background: var(--color-base-100);
+}
+
+.globe-controls [role='group'] button + button {
+  border-left: 0;
+}
+
+.globe-controls button:hover,
+.globe-controls button[aria-pressed='true'] {
+  background: var(--color-base-content);
+  color: var(--color-base-100);
+}
+
+.globe-controls button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.globe-ticker {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  text-align: center;
+  color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+  pointer-events: none;
+}
+
+.globe-ticker b {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.globe-copy {
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.globe-title {
+  font-size: clamp(3.2rem, 6.4vw, 7rem);
+}
+
+.globe-uses > div {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 40%, transparent);
+}
+
+.globe-uses dt {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.globe-uses dd {
+  color: color-mix(in oklch, var(--color-base-content) 80%, transparent);
+}
+
+.globe-index a {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: baseline;
+  gap: 0.1rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 40%, transparent);
+}
+
+.globe-index a > :last-child {
+  grid-column: 2;
+}
+
+.globe-index .atlas-display {
+  font-size: 1.9rem;
+  line-height: 1.05;
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.globe-index a:hover .atlas-display {
+  color: var(--color-primary);
+  translate: 0.4rem 0;
+}
+
+@media (min-width: 40rem) {
+  .globe-uses > div {
+    grid-template-columns: 11rem 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .globe-shell {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .globe-stage {
+    order: 2;
+    position: sticky;
+    top: 0;
+    height: calc(100svh - 2.5rem); /* minus the lab bar */
+    border-bottom: 0;
+    border-left: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  }
+
+  .globe-copy {
+    padding: 3.5rem clamp(2rem, 4vw, 4.5rem) 5rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .globe-index a {
+    grid-template-columns: 6rem 1fr auto;
+  }
+
+  .globe-index a > :last-child {
+    grid-column: auto;
+  }
+}

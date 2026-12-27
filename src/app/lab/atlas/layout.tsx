@@ -1,36 +1,13 @@
 import Link from 'next/link';
-import { Fraunces, IBM_Plex_Mono, Newsreader } from 'next/font/google';
 import { getTravelStats } from '@/data/travel';
 import { TransitionLink } from '../_shared/TransitionLink';
+import { atlasFonts } from './fonts';
 import './atlas.css';
-
-const display = Fraunces({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
-  variable: '--font-atlas-display',
-  display: 'swap',
-});
-const body = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  variable: '--font-atlas-body',
-  display: 'swap',
-});
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-atlas-mono',
-  display: 'swap',
-});
 
 export default function AtlasLayout({ children }: { children: React.ReactNode }) {
   const stats = getTravelStats();
   return (
-    <div
-      data-dir="atlas"
-      className={`${display.variable} ${body.variable} ${mono.variable} min-h-screen bg-base-100 text-base-content`}
-    >
+    <div data-dir="atlas" className={`${atlasFonts} min-h-screen bg-base-100 text-base-content`}>
       <header className="atlas-masthead mx-auto flex max-w-[92rem] items-baseline justify-between gap-6 px-5 pt-6 pb-4 md:px-10">
         <TransitionLink href="/lab/atlas" className="atlas-display text-2xl md:text-3xl">
           Travelog

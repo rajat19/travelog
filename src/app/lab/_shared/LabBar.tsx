@@ -8,6 +8,7 @@ const directions = [
   { href: '/lab/atlas', label: 'Field Atlas' },
   { href: '/lab/golden-hour', label: 'Golden Hour' },
   { href: '/lab/passport', label: 'Passport' },
+  { href: '/lab/globe', label: 'Globe' },
 ];
 
 /** Prototype chrome, not part of any direction: switch direction, toggle light/dark. */

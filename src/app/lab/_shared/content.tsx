@@ -60,7 +60,10 @@ export function citiesByVisit(): City[] {
 /** Earliest visit per country slug, e.g. { thailand: '2023-03' }. */
 export function firstVisits(): Record<string, string> {
   return Object.fromEntries(
-    countries.map((c) => [c.slug, c.cities.map((city) => city.visitDate).sort()[0]])
+    countries.map((c) => [
+      c.slug,
+      c.cities.map((city) => city.visitDate).sort((a, b) => a.localeCompare(b))[0],
+    ])
   );
 }
 

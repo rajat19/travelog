@@ -16,13 +16,19 @@ const directions = [
     name: 'Passport and Paper',
     pitch: 'Stamps, boarding passes, postcards that flip, ticket stubs for dates.',
   },
+  {
+    href: '/lab/globe',
+    name: 'One globe, every page',
+    pitch:
+      'A live ink globe that follows you from page to page, unrolls into a map and replays the journey.',
+  },
 ];
 
 export default function LabIndex() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <p className="text-sm font-semibold uppercase tracking-widest text-primary">Issue #14</p>
-      <h1 className="mt-2 text-4xl font-bold">Three visual directions</h1>
+      <h1 className="mt-2 text-4xl font-bold">Three visual directions, one globe</h1>
       <p className="mt-3 text-base-content/70">
         Working prototypes, each with a homepage and a Bangkok city page on real content. Use the
         bar above to switch direction and to flip light and dark.

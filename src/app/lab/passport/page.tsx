@@ -38,7 +38,9 @@ export default function PassportHome() {
       .slice(0, 40);
 
   // Ticket stubs: one per month on the road, newest first.
-  const months = [...new Set(visits.map((c) => c.visitDate))].sort().reverse();
+  const months = [...new Set(visits.map((c) => c.visitDate))]
+    .sort((a, b) => a.localeCompare(b))
+    .reverse();
 
   const pages = [countries.slice(0, 6), countries.slice(6)];
 
