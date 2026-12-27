@@ -223,6 +223,14 @@ Images can be:
 All image paths in code must go through `withBasePath()` (from `src/lib/assets.ts`)
 to prepend the GitHub Pages base path at build time.
 
+**After adding, replacing or removing anything under `public/images/`, run
+`npm run photos` and commit the result.** It writes AVIF/WebP variants to
+`public/photos/` and `src/data/photos.json` (dimensions, blur placeholder, EXIF
+date/GPS/camera). Render local photos with `<Photo>` (`src/components/Photo.tsx`),
+which reads that manifest; a path missing from it falls back to a plain `<img>`.
+`npm run photos -- --shrink` also resizes originals over 3840px in place.
+`npm run build` fails if the manifest points at a variant that is not on disk.
+
 ---
 
 ## 6. How to Add a New Country / City
@@ -387,6 +395,7 @@ npm run dev          # Start dev server (Turbopack)
 npm run build        # Static export to out/
 npm run start        # Serve built output locally
 npm run lint         # ESLint check
+npm run photos       # Regenerate image variants + src/data/photos.json
 npx prettier --write . # Format all files
 ```
 

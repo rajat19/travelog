@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Country } from '@/data/travel';
-import { withBasePath } from '@/lib/assets';
+import { Photo } from '@/components/Photo';
 
 interface CountryCardProps {
   country: Country;
@@ -25,11 +24,10 @@ export function CountryCard({ country, index = 0 }: CountryCardProps) {
         className="group card bg-base-200 shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
       >
         <figure className="relative h-56 overflow-hidden">
-          <Image
-            src={withBasePath(country.coverImage)}
+          <Photo
+            src={country.coverImage}
             alt={country.name}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            className="transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
