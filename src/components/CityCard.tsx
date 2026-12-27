@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { MapPin, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { City } from '@/data/travel';
-import { withBasePath } from '@/lib/assets';
+import { Photo } from '@/components/Photo';
 
 interface CityCardProps {
   city: City;
@@ -25,11 +24,10 @@ export function CityCard({ city, index = 0 }: CityCardProps) {
         className="card card-compact bg-base-200 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
       >
         <figure className="relative h-48 overflow-hidden">
-          <Image
-            src={withBasePath(city.coverImage)}
+          <Photo
+            src={city.coverImage}
             alt={city.name}
-            fill
-            className="object-cover transition-transform duration-500 hover:scale-110"
+            className="transition-transform duration-500 hover:scale-110"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />

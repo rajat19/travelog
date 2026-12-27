@@ -98,17 +98,28 @@ travelog/
 ### Hydration Safety
 
 Client components that depend on browser state (theme, window size) **must**
-use a `mounted` state guard:
+use a `mounted` guard built on `useSyncExternalStore`:
 
 ```tsx
-const [mounted, setMounted] = useState(false);
-useEffect(() => setMounted(true), []);
+const subscribe = () => () => {}; // module scope
+
+const mounted = useSyncExternalStore(
+  subscribe,
+  () => true, // client
+  () => false // server render + hydration
+);
 if (!mounted) return <PlaceholderSkeleton />;
 ```
 
 This prevents the server-rendered HTML from differing from the first client
 render (Next.js hydration mismatch errors). `ThemeToggle` is the canonical
 example.
+
+Do **not** write `useEffect(() => setMounted(true), [])`: ESLint rejects it
+(`react-hooks/set-state-in-effect`). The same goes for copying browser state
+into React state from an effect — read it with `useSyncExternalStore` and a
+server snapshot instead (`ThemeProvider` does this for the theme saved in
+`localStorage`), or derive it during render (`SearchBar` results).
 
 ---
 
@@ -223,6 +234,14 @@ Images can be:
 All image paths in code must go through `withBasePath()` (from `src/lib/assets.ts`)
 to prepend the GitHub Pages base path at build time.
 
+**After adding, replacing or removing anything under `public/images/`, run
+`npm run photos` and commit the result.** It writes AVIF/WebP variants to
+`public/photos/` and `src/data/photos.json` (dimensions, blur placeholder, EXIF
+date/GPS/camera). Render local photos with `<Photo>` (`src/components/Photo.tsx`),
+which reads that manifest; a path missing from it falls back to a plain `<img>`.
+`npm run photos -- --shrink` also resizes originals over 3840px in place.
+`npm run build` fails if the manifest points at a variant that is not on disk.
+
 ---
 
 ## 6. How to Add a New Country / City
@@ -336,8 +355,8 @@ Run `npx prettier --write .` to format. ESLint is configured with
 
 Client components that read `localStorage`, `window`, or render different
 content on server vs. client **will** cause React hydration errors. Always use
-the `mounted` guard pattern (see §4). The `ThemeToggle` component is the main
-example.
+the `useSyncExternalStore`-based `mounted` guard (see §4), not a `setState`
+inside `useEffect`. The `ThemeToggle` component is the main example.
 
 ### Globe SSR
 
@@ -387,6 +406,7 @@ npm run dev          # Start dev server (Turbopack)
 npm run build        # Static export to out/
 npm run start        # Serve built output locally
 npm run lint         # ESLint check
+npm run photos       # Regenerate image variants + src/data/photos.json
 npx prettier --write . # Format all files
 ```
 

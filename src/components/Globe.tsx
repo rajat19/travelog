@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import Image from 'next/image';
+import { Photo } from '@/components/Photo';
 import { ExternalLink } from 'lucide-react';
 import {
   countries,
@@ -184,25 +184,6 @@ export function GlobeVisualization() {
     []
   );
 
-  const getCountryCapColor = useCallback(
-    (feature: object) => {
-      const polygon = feature as CountryFeature;
-      const isoCode = polygon.properties?.ISO_A2;
-
-      if (isoCode && visitedCodes.includes(isoCode)) {
-        return 'rgba(249, 115, 22, 0.72)';
-      }
-
-      return 'rgba(148, 163, 184, 0.12)';
-    },
-    [visitedCodes]
-  );
-
-  const getCountryAltitude = useCallback(
-    () => 0.001,
-    []
-  );
-
   const renderCityPin = useCallback(
     (marker: object) => {
       const city = marker as GlobeMarker;
@@ -278,11 +259,9 @@ export function GlobeVisualization() {
         <div className="absolute bottom-3 left-1/2 z-[50] w-[220px] -translate-x-1/2 rounded-2xl border border-white/10 bg-slate-950/90 p-3 text-white shadow-2xl backdrop-blur md:bottom-4 md:left-4 md:w-[220px] md:translate-x-0">
           {selectedCityData ? (
             <div className="relative mb-3 h-24 overflow-hidden rounded-xl border border-white/10">
-              <Image
-                src={withBasePath(selectedCityData.coverImage)}
+              <Photo
+                src={selectedCityData.coverImage}
                 alt={selectedCityData.name}
-                fill
-                className="object-cover"
                 sizes="220px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent" />
@@ -331,11 +310,9 @@ export function GlobeVisualization() {
         <div className="absolute bottom-3 left-1/2 z-[50] w-[220px] -translate-x-1/2 rounded-2xl border border-white/10 bg-slate-950/90 p-3 text-white shadow-2xl backdrop-blur md:bottom-4 md:left-auto md:right-4 md:w-[220px] md:translate-x-0">
           {selectedCountryData ? (
             <div className="relative mb-3 h-24 overflow-hidden rounded-xl border border-white/10">
-              <Image
-                src={withBasePath(selectedCountryData.coverImage)}
+              <Photo
+                src={selectedCountryData.coverImage}
                 alt={selectedCountryData.name}
-                fill
-                className="object-cover"
                 sizes="220px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent" />

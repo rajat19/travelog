@@ -1,18 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { motion } from 'framer-motion';
 
+const subscribe = () => () => {};
+
 export function ThemeToggle() {
-    const [mounted, setMounted] = useState(false);
+    // false on the server and during hydration, true afterwards
+    const mounted = useSyncExternalStore(
+        subscribe,
+        () => true,
+        () => false
+    );
     const { theme, toggleTheme } = useTheme();
     const isDark = theme === 'golden-hour-dark';
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     if (!mounted) {
         return <button className="btn btn-ghost btn-circle btn-sm" aria-hidden="true" />;
