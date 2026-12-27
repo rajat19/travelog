@@ -35,7 +35,7 @@ paper, contour lines, an ink globe, coordinates as ornament. The site features:
 | Globe          | `LiveGlobe` (own Canvas 2D renderer, Natural Earth 1:110m) |
 | Animations     | CSS + the View Transitions API (`TransitionLink`)  |
 | Search         | `fuse.js`                                          |
-| Fonts          | Google Fonts — **Fraunces** (display), **Source Serif 4** (text), **IBM Plex Mono** (labels), **Noto Serif Thai** (Thai names), **Caveat** (handwriting) |
+| Fonts          | Google Fonts — **Cormorant Garamond** (display), **EB Garamond** (text), **IBM Plex Mono** (labels), **Noto Serif Thai** (Thai names), **Caveat** (handwriting) |
 | Deployment     | GitHub Actions → GitHub Pages (static `out/` dir)  |
 
 ---
@@ -394,10 +394,13 @@ shade) are set on `.far-root` in `atlas.css`, with a
 - Use Tailwind utilities for small spacing and responsive tweaks.
 - `globals.css` sets `font-family` on bare `h1`–`h6` unlayered, which beats
   Tailwind utilities: heading type comes from classes (`.atlas-display`).
-- Type: `.atlas-display` (Fraunces, `SOFT` 0, `WONK` 0), body text in Source
-  Serif 4, `.atlas-mono` (IBM Plex Mono, uppercase labels). Font variables:
+- Type: `.atlas-display` (Cormorant Garamond, weight 500), body text in EB
+  Garamond, `.atlas-mono` (IBM Plex Mono, uppercase labels). Font variables:
   `--font-atlas-display`, `--font-atlas-body`, `--font-atlas-mono`,
   `--font-far-thai`, `--font-far-hand`.
+- Cormorant has a small x-height, so display sizes are multiplied by
+  `--far-scale` (1.12, set on `.far-root`): write a new display size as
+  `calc(<size> * var(--far-scale))`.
 
 ---
 

@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { Caveat, Fraunces, IBM_Plex_Mono, Noto_Serif_Thai, Source_Serif_4 } from 'next/font/google';
+import {
+  Caveat,
+  Cormorant_Garamond,
+  EB_Garamond,
+  IBM_Plex_Mono,
+  Noto_Serif_Thai,
+} from 'next/font/google';
 import './globals.css';
 import { GlobeDock, type DockCountry, type DockPlace } from '@/components/GlobeDock';
 import { Masthead } from '@/components/Masthead';
@@ -10,16 +16,15 @@ import { withBasePath } from '@/lib/assets';
 import { cityHref, cityId, citiesByVisit } from '@/lib/atlas';
 import { formatVisit } from '@/lib/format';
 
-// Display: Fraunces, drawn straight (SOFT 0, WONK 0 in atlas.css).
-const display = Fraunces({
-  subsets: ['latin'],
+// Display: Cormorant Garamond. Text: EB Garamond. Both load the Vietnamese subset: without it
+// "Phố Cổ" drops to a system font mid-word.
+const display = Cormorant_Garamond({
+  subsets: ['latin', 'vietnamese'],
   style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
   variable: '--font-atlas-display',
   display: 'swap',
 });
-// Text. The Vietnamese subset matters: without it "Phố Cổ" drops to a system font mid-word.
-const body = Source_Serif_4({
+const body = EB_Garamond({
   subsets: ['latin', 'vietnamese'],
   style: ['normal', 'italic'],
   variable: '--font-atlas-body',

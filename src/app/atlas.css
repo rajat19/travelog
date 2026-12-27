@@ -16,12 +16,14 @@
   --far-rule: color-mix(in oklch, var(--color-base-content) 55%, transparent);
   --far-faint: color-mix(in oklch, var(--color-base-content) 70%, transparent);
   --globe-shade: oklch(0.24 0.035 258 / 0.13); /* night side of the globe */
+  /* Cormorant has a small x-height: display sizes are set larger to hold their weight. */
+  --far-scale: 1.12;
 
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   font-family: var(--font-atlas-body), Georgia, serif;
-  font-size: 1.0625rem;
+  font-size: 1.15rem;
 }
 
 [data-theme='golden-hour-dark'] .far-root {
@@ -54,21 +56,13 @@
 /* ===== Type ===== */
 .atlas-display {
   font-family: var(--font-atlas-display), 'Iowan Old Style', Georgia, serif;
-  font-variation-settings:
-    'opsz' 144,
-    'SOFT' 0,
-    'WONK' 0;
-  font-weight: 400;
-  letter-spacing: -0.018em;
+  font-weight: 500;
+  letter-spacing: -0.012em;
   line-height: 0.9;
 }
 
 .atlas-display em {
   font-style: italic;
-  font-variation-settings:
-    'opsz' 144,
-    'SOFT' 0,
-    'WONK' 0;
   color: var(--color-primary);
 }
 
@@ -295,9 +289,6 @@ a.atlas-plate:hover {
 
 .atlas-ledger dd {
   font-family: var(--font-atlas-display), Georgia, serif;
-  font-variation-settings:
-    'opsz' 36,
-    'SOFT' 50;
   font-size: 1.35rem;
   line-height: 1.2;
   margin-top: 0.2rem;
@@ -326,10 +317,6 @@ a.atlas-plate:hover {
 .atlas-prose > h2 {
   counter-increment: section;
   font-family: var(--font-atlas-display), Georgia, serif;
-  font-variation-settings:
-    'opsz' 96,
-    'SOFT' 40,
-    'WONK' 1;
   font-weight: 400;
   font-size: clamp(2rem, 3.4vw, 2.9rem);
   line-height: 1.02;
@@ -353,10 +340,6 @@ a.atlas-plate:hover {
 .atlas-prose > blockquote + p::first-letter {
   float: left;
   font-family: var(--font-atlas-display), Georgia, serif;
-  font-variation-settings:
-    'opsz' 144,
-    'SOFT' 100,
-    'WONK' 1;
   font-size: 5.2em;
   line-height: 0.74;
   padding: 0.08em 0.1em 0 0;
@@ -365,10 +348,6 @@ a.atlas-plate:hover {
 
 .atlas-prose blockquote {
   font-family: var(--font-atlas-display), Georgia, serif;
-  font-variation-settings:
-    'opsz' 72,
-    'SOFT' 100,
-    'WONK' 1;
   font-style: italic;
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   line-height: 1.22;
@@ -520,7 +499,7 @@ a.atlas-plate:hover {
 }
 
 .far-section__head h2 {
-  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  font-size: calc(clamp(2.8rem, 5.5vw, 4.5rem) * var(--far-scale));
 }
 
 .far-section__head p {
@@ -736,7 +715,7 @@ a.atlas-plate:hover {
 }
 
 .far-hero-title {
-  font-size: clamp(3.3rem, 6.6vw, 7.75rem);
+  font-size: calc(clamp(3.3rem, 6.6vw, 7.75rem) * var(--far-scale));
 }
 
 @media (min-width: 64rem) {
@@ -782,7 +761,7 @@ a.atlas-plate:hover {
 }
 
 .far-rail__head h2 {
-  font-size: 2.4rem;
+  font-size: calc(2.4rem * var(--far-scale));
 }
 
 .far-rail__head p {
@@ -851,7 +830,7 @@ a.atlas-plate:hover {
 }
 
 .far-plate-card h3 {
-  font-size: clamp(2.4rem, 3.8vw, 3.6rem);
+  font-size: calc(clamp(2.4rem, 3.8vw, 3.6rem) * var(--far-scale));
 }
 
 .far-plate-card figcaption .atlas-mono {
@@ -1186,7 +1165,7 @@ a.atlas-plate:hover {
 
 .far-ticket__date {
   margin: 0.4rem 0 0.65rem;
-  font-size: 2.3rem;
+  font-size: calc(2.3rem * var(--far-scale));
   line-height: 1;
 }
 
@@ -1274,7 +1253,7 @@ a.atlas-plate:hover {
 }
 
 .far-city-title {
-  font-size: clamp(4rem, 11vw, 11.5rem);
+  font-size: calc(clamp(4rem, 11vw, 11.5rem) * var(--far-scale));
   line-height: 0.86;
 }
 
@@ -1323,7 +1302,7 @@ a.atlas-plate:hover {
 
 .far-next .atlas-display,
 .far-along .atlas-display {
-  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-size: calc(clamp(2.6rem, 6vw, 5rem) * var(--far-scale));
   transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1373,6 +1352,7 @@ a.atlas-plate:hover {
 /* The story. Tips become pencil notes in the margin (the Atlas margin note + Passport's hand). */
 .far-prose {
   margin-inline: auto;
+  font-size: 1.32rem;
 }
 
 .far-prose .mdx-block--tip {
