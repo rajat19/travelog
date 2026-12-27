@@ -975,10 +975,11 @@ a.atlas-plate:hover {
   color: var(--far-faint);
 }
 
+/* Every other stamp sits lower, so rows are spaced to keep its caption clear of the next row. */
 .far-entries {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 0.5rem;
+  gap: 2rem 0.5rem;
   padding-top: 1rem;
 }
 
@@ -998,9 +999,32 @@ a.atlas-plate:hover {
   scale: 1.08;
 }
 
+.far-entries a > span {
+  display: block;
+}
+
+/* Under each stamp: the country's flag and name, set level while the stamp sits askew. */
+.far-entries a > .far-entries__name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+  color: var(--far-faint);
+}
+
+/* An emoji flag: full colour, so it is toned down a little against the paper. */
+.far-flag {
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0;
+  filter: saturate(0.8);
+}
+
 @media (min-width: 40rem) {
   .far-entries {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 2.75rem;
   }
 
   .far-entries li:nth-child(even) {

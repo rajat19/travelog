@@ -17,7 +17,7 @@ import {
   journey,
   nativeLang,
 } from '@/lib/atlas';
-import { formatCoords, formatStay, formatVisit } from '@/lib/format';
+import { flagEmoji, formatCoords, formatStay, formatVisit } from '@/lib/format';
 
 const SHAPES: StampShape[] = ['round', 'rect', 'hex', 'oval'];
 const INKS = ['text-accent', 'text-secondary', 'text-base-content'];
@@ -90,10 +90,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== Entries: one stamp per country, on an open passport spread ===== */}
-      <section id="entries" className="far-wrap far-section">
+      {/* ===== Boarding pass: one stamp per country, on an open passport spread ===== */}
+      <section id="boarding-pass" className="far-wrap far-section">
         <header className="far-section__head">
-          <h2 className="atlas-display">Entries</h2>
+          <h2 className="atlas-display">Boarding pass</h2>
           <p className="atlas-mono">
             One stamp per country, dated at first arrival · each opens its sheet
           </p>
@@ -101,20 +101,31 @@ export default function Home() {
         <div className="far-spread">
           {[stamped.slice(0, half), stamped.slice(half)].map((page, p) => (
             <div key={p} className="far-spread__page">
-              <p className="far-spread__no atlas-mono">Entries · {12 + p}</p>
+              <p className="far-spread__no atlas-mono">Boarding pass · {12 + p}</p>
               <ul className="far-entries">
                 {page.map((country) => {
                   const i = stamped.indexOf(country);
                   return (
-                    <li key={country.slug} style={{ rotate: `${TILTS[i % TILTS.length]}deg` }}>
-                      <Link href={countryHref(country)} className={INKS[i % INKS.length]}>
-                        <Stamp
-                          shape={SHAPES[i % SHAPES.length]}
-                          name={country.name.toUpperCase()}
-                          date={formatVisit(firstArrival(country)!).toUpperCase()}
-                          code={country.code}
-                          note={`ENTRY · ${country.cities.length} ${country.cities.length === 1 ? 'PLACE' : 'PLACES'}`}
-                        />
+                    <li key={country.slug}>
+                      <Link href={countryHref(country)}>
+                        <span
+                          className={INKS[i % INKS.length]}
+                          style={{ rotate: `${TILTS[i % TILTS.length]}deg` }}
+                        >
+                          <Stamp
+                            shape={SHAPES[i % SHAPES.length]}
+                            name={country.name.toUpperCase()}
+                            date={formatVisit(firstArrival(country)!).toUpperCase()}
+                            code={country.code}
+                            note={`ENTRY · ${country.cities.length} ${country.cities.length === 1 ? 'PLACE' : 'PLACES'}`}
+                          />
+                        </span>
+                        <span className="far-entries__name atlas-mono">
+                          <span className="far-flag" aria-hidden="true">
+                            {flagEmoji(country.code)}
+                          </span>
+                          {country.name}
+                        </span>
                       </Link>
                     </li>
                   );

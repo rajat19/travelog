@@ -1,6 +1,6 @@
 // Self-check for format.ts. Run: node src/lib/format.check.mjs  (Node 23.6+ strips the types)
 import assert from 'node:assert/strict';
-import { formatArrival, formatCoords, formatStay, formatVisit } from './format.ts';
+import { flagEmoji, formatArrival, formatCoords, formatStay, formatVisit } from './format.ts';
 
 // A month, with or without a day, prints as the month. Never drifts a day across timezones.
 assert.equal(formatVisit('2026-02'), 'Feb 2026');
@@ -21,5 +21,8 @@ assert.equal(formatStay('2025-10-08', '2025-10'), null);
 assert.equal(formatArrival('train', 'Tokyo'), 'By train, from Tokyo');
 assert.equal(formatArrival('flight'), 'By air');
 assert.equal(formatArrival(undefined, 'Tokyo'), null);
+
+assert.equal(flagEmoji('TH'), '🇹🇭');
+assert.equal(flagEmoji('hk'), '🇭🇰');
 
 console.log('format.ts ok');

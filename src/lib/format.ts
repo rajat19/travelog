@@ -56,3 +56,8 @@ export function formatArrival(transport?: keyof typeof BY, from?: string): strin
   if (!transport) return null;
   return from ? `${BY[transport]}, from ${from}` : BY[transport];
 }
+
+/** "TH" -> the Thai flag emoji: the two letters as regional-indicator symbols. No image, no dependency. */
+export function flagEmoji(code: string): string {
+  return String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+}

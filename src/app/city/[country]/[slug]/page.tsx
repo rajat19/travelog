@@ -135,7 +135,7 @@ export default async function CityPage({ params }: CityPageProps) {
         <aside className="far-rail">
           <div data-globe-slot className="far-globe-slot" />
           <p className="atlas-mono far-rail__caption">
-            Fig. 2 — Locator, {lat.split(' ')[0]} {lng.split(' ')[0]}
+            {lat} {lng}
           </p>
           <section className="far-rail__section" aria-label="Visits">
             <header className="far-rail__head">

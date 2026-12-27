@@ -7,7 +7,8 @@ import { SearchBar } from './SearchBar';
 import { ThemeToggle } from './ThemeToggle';
 import { TransitionLink } from './TransitionLink';
 
-const sections = ['Places', 'Entries', 'Journey', 'Gazetteer'];
+// Each links to the home page section whose id is the name in kebab case.
+const sections = ['Places', 'Boarding pass', 'Journey', 'Gazetteer'];
 
 /** The site header: wordmark, the atlas's sections, then search and the day/night switch. */
 export function Masthead({ note }: { note: string }) {
@@ -24,7 +25,7 @@ export function Masthead({ note }: { note: string }) {
       <p className="atlas-mono far-masthead__note">{note}</p>
       <nav className="atlas-mono" aria-label="Sections of the atlas">
         {sections.map((section) => (
-          <Link key={section} href={`/#${section.toLowerCase()}`}>
+          <Link key={section} href={`/#${section.toLowerCase().replace(' ', '-')}`}>
             {section}
           </Link>
         ))}
