@@ -1297,10 +1297,15 @@ a.atlas-plate:hover {
   gap: 3rem;
 }
 
+/* A lone plate stays 22rem wide; several share the row, as many as fit at 16rem or more. */
 .far-places__plates {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 22rem));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 2rem;
+}
+
+.far-places__plates .far-plate-card {
+  max-width: 22rem;
 }
 
 .far-places__list {
