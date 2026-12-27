@@ -160,26 +160,32 @@ export function LiveGlobe({
   useEffect(() => {
     let live = true;
     const codes = new Set(visited);
-    loadWorld().then(({ features }) => {
-      if (!live) return;
-      state.current.land = features.flatMap((feature) => {
-        const polygons = (
-          feature.geometry.type === 'Polygon'
-            ? [feature.geometry.coordinates]
-            : feature.geometry.coordinates
-        ) as Ring[][];
-        const mine = codes.has(feature.properties.ISO_A2 ?? '');
-        return polygons.flatMap((rings) =>
-          rings.map((ring) =>
-            poly(
-              ring.map(([lng, lat]) => [lat, lng] as LatLng),
-              mine
+    loadWorld()
+      .then(({ features }) => {
+        if (!live) return;
+        state.current.land = features.flatMap((feature) => {
+          const polygons = (
+            feature.geometry.type === 'Polygon'
+              ? [feature.geometry.coordinates]
+              : feature.geometry.coordinates
+          ) as Ring[][];
+          const mine = codes.has(feature.properties.ISO_A2 ?? '');
+          return polygons.flatMap((rings) =>
+            rings.map((ring) =>
+              poly(
+                ring.map(([lng, lat]) => [lat, lng] as LatLng),
+                mine
+              )
             )
-          )
-        );
+          );
+        });
+        state.current.dirty = true;
+      })
+      .catch(() => {
+        // Offline or blocked: the graticule, routes and places still draw. Forget the failed
+        // request so the next mount tries again.
+        world = null;
       });
-      state.current.dirty = true;
-    });
     return () => {
       live = false;
     };
