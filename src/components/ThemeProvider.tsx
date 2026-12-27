@@ -1,9 +1,22 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 
 type Theme = 'golden-hour-light' | 'golden-hour-dark';
 const DEFAULT_THEME: Theme = 'golden-hour-light';
+const STORAGE_KEY = 'travelog-theme';
+
+// localStorage is read as an external store: the server render and hydration use
+// DEFAULT_THEME, and the saved theme is applied right after without a setState in an effect.
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+};
+const getSavedTheme = () => (localStorage.getItem(STORAGE_KEY) as Theme | null) || DEFAULT_THEME;
+const getServerTheme = () => DEFAULT_THEME;
 
 interface ThemeContextValue {
     theme: Theme;
@@ -14,23 +27,16 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>(DEFAULT_THEME);
-
-    useEffect(() => {
-        const saved = localStorage.getItem('travelog-theme') as Theme | null;
-        if (saved) {
-            setThemeState(saved);
-        }
-    }, []);
+    const theme = useSyncExternalStore(subscribe, getSavedTheme, getServerTheme);
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
     }, [theme]);
 
     const setTheme = (newTheme: Theme) => {
-        setThemeState(newTheme);
-        localStorage.setItem('travelog-theme', newTheme);
+        localStorage.setItem(STORAGE_KEY, newTheme);
         document.documentElement.setAttribute('data-theme', newTheme);
+        listeners.forEach((listener) => listener());
     };
 
     const toggleTheme = () => {

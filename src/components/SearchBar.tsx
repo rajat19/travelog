@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, Globe, X } from 'lucide-react';
 import Fuse from 'fuse.js';
@@ -41,8 +41,7 @@ interface SearchBarProps {
 }
 
 export function SearchBar({ onClose }: SearchBarProps) {
-    const [query, setQuery] = useState('');
-    const [results, setResults] = useState<SearchItem[]>([]);
+    const [query, setQueryState] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(-1);
     const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
@@ -51,22 +50,22 @@ export function SearchBar({ onClose }: SearchBarProps) {
         inputRef.current?.focus();
     }, []);
 
-    useEffect(() => {
-        if (query.trim() === '') {
-            setResults([]);
-            setSelectedIndex(-1);
-            return;
-        }
-        const res = fuse.search(query).map((r) => r.item);
-        setResults(res);
+    const results = useMemo(
+        () => (query.trim() === '' ? [] : fuse.search(query).map((r) => r.item)),
+        [query]
+    );
+
+    // Every query change resets the keyboard selection.
+    const setQuery = (value: string) => {
+        setQueryState(value);
         setSelectedIndex(-1);
-    }, [query]);
+    };
 
     const navigateTo = useCallback(
         (href: string) => {
             router.push(href);
-            setQuery('');
-            setResults([]);
+            setQueryState('');
+            setSelectedIndex(-1);
             onClose?.();
         },
         [router, onClose]
@@ -101,10 +100,7 @@ export function SearchBar({ onClose }: SearchBarProps) {
                 />
                 {query && (
                     <button
-                        onClick={() => {
-                            setQuery('');
-                            setResults([]);
-                        }}
+                        onClick={() => setQuery('')}
                         className="absolute right-3 top-1/2 -translate-y-1/2"
                     >
                         <X className="h-4 w-4 text-base-content/40 hover:text-base-content" />

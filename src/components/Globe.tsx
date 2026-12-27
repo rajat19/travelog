@@ -184,25 +184,6 @@ export function GlobeVisualization() {
     []
   );
 
-  const getCountryCapColor = useCallback(
-    (feature: object) => {
-      const polygon = feature as CountryFeature;
-      const isoCode = polygon.properties?.ISO_A2;
-
-      if (isoCode && visitedCodes.includes(isoCode)) {
-        return 'rgba(249, 115, 22, 0.72)';
-      }
-
-      return 'rgba(148, 163, 184, 0.12)';
-    },
-    [visitedCodes]
-  );
-
-  const getCountryAltitude = useCallback(
-    () => 0.001,
-    []
-  );
-
   const renderCityPin = useCallback(
     (marker: object) => {
       const city = marker as GlobeMarker;

@@ -29,6 +29,7 @@ export function TableOfContents() {
                 level: el.tagName === 'H2' ? 2 : 3,
             }));
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off read of the server-rendered headings from the DOM after mount
         setHeadings(parsed);
 
         // Scroll spy via IntersectionObserver
