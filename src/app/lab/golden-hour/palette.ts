@@ -22,9 +22,10 @@ const hex = (rgb: number[]) =>
 /**
  * Build-time colour extraction: downsample the photo, bucket vivid pixels by hue, and keep
  * the heaviest buckets that sit at least 60 degrees apart.
- * ponytail: sharp arrives as a transitive dependency of next; declare it in package.json
- * (and cache results) when this graduates. A naive hue histogram, not k-means: it can pick
- * a sky over a subject. Swap for a real quantiser if covers start reading wrong.
+ * ponytail: a naive hue histogram, not k-means, so it can pick a sky over a subject, and
+ * it re-runs on every build. Move it into the photo pipeline (scripts/photos.mjs, which
+ * already runs sharp over every image) and store the palette in the manifest when this
+ * graduates; swap in a real quantiser if covers start reading wrong.
  */
 export async function extractPalette(publicPath: string): Promise<Palette> {
   try {
