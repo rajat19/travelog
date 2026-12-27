@@ -46,6 +46,9 @@ travelog/
 ├── skills/                        # AI skill files (see §6)
 │   ├── add_country.md             # Step-by-step guide: adding a new country
 │   └── add_city.md                # Step-by-step guide: adding a new city
+├── scripts/
+│   ├── content.mjs                # Reads + validates src/content, writes travel.generated.json
+│   └── content.check.mjs          # `npm run check:content`: proves validation rejects bad files
 ├── public/
 │   ├── images/                    # Static images: /images/<country>/<city>/
 │   └── ne_110m_admin_0_countries.geojson  # Globe country polygons
@@ -57,13 +60,15 @@ travelog/
 │   │   ├── country/[slug]/page.tsx
 │   │   └── city/[country]/[slug]/page.tsx
 │   ├── components/                # React components (see §4)
-│   ├── content/                   # Travel narrative content
-│   │   └── countries/
-│   │       └── <country-slug>/
-│   │           ├── index.mdx              # Country-level intro
-│   │           └── cities/<city-slug>.mdx  # Per-city narrative
+│   ├── content/                   # Single source of truth: data (frontmatter) + narrative
+│   │   ├── countries/
+│   │   │   └── <country-slug>/
+│   │   │       ├── index.mdx              # Country data + intro
+│   │   │       └── cities/<city-slug>.mdx  # City data + narrative
+│   │   └── trips/<yyyy-mm>-<slug>.mdx     # Ordered legs of one trip
 │   ├── data/
-│   │   └── travel.ts              # Master data: countries[], cities[], helpers
+│   │   ├── travel.ts              # Types + helpers over the generated JSON (no data here)
+│   │   └── travel.generated.json  # Gitignored, written by scripts/content.mjs
 │   └── lib/
 │       ├── assets.ts              # withBasePath() for GitHub Pages prefix
 │       └── content.tsx            # MDX loading via next-mdx-remote/rsc
@@ -114,36 +119,57 @@ example.
 
 ## 5. Content Architecture
 
-### 5.1 Master Data — `src/data/travel.ts`
+### 5.1 Single Source of Truth — `src/content`
 
-This is the **single source of truth** for all country/city metadata:
+All country, city and trip data lives in **MDX frontmatter** under
+`src/content`. Slugs come from file and folder names; a country's cities are the
+files in its `cities/` folder. **Adding a city is one MDX file plus its images.**
+
+`scripts/content.mjs` reads the folder, validates it and writes the gitignored
+`src/data/travel.generated.json`. It runs automatically before `npm run dev` and
+`npm run build`; after editing frontmatter while the dev
+server is running, run `npm run content` to refresh it.
+
+`src/data/travel.ts` holds **no data**. It types that JSON and exports what
+components import (server and client alike):
 
 ```ts
 export interface Country {
-  slug: string;          // URL segment, e.g. "thailand"
-  name: string;          // Display name
+  slug: string;          // Folder name, e.g. "thailand"
+  name: string;          // Frontmatter `title`
+  nativeName?: string;
   code: string;          // ISO 3166-1 alpha-2 (used by globe)
   coordinates: [number, number]; // [lat, lng]
-  coverImage: string;    // Path or URL to cover image
-  description: string;   // Short blurb
-  cities: City[];
+  coverImage: string;    // Path under public/ or https URL
+  description: string;
+  cities: City[];        // Latest visit first
 }
 
 export interface City {
-  slug: string;          // URL segment, e.g. "bangkok"
-  name: string;
-  country: string;       // Display name of parent country
-  countrySlug: string;   // Must match parent country.slug
+  slug: string;          // File name, e.g. "bangkok"
+  name: string;          // Frontmatter `title`
+  nativeName?: string;
+  country: string;       // Display name of parent country (derived)
+  countrySlug: string;   // Parent folder name (derived)
   coordinates: [number, number];
   coverImage: string;
   description: string;
-  visitDate: string;     // "YYYY-MM" format
-  gallery: string[];     // Array of image paths/URLs
+  visitDate: string;     // "YYYY-MM", start of the latest visit (derived)
+  visits: Visit[];       // { from, to }, oldest first
+  gallery: string[];
 }
 ```
 
-Helper functions are also exported: `getAllCities()`, `getCountryBySlug()`,
-`getCityBySlug()`, `getVisitedCountryCodes()`, `getTravelStats()`.
+Exports: `countries` (latest visit first), `trips`, `getAllCities()`,
+`getCountryBySlug()`, `getCityBySlug()`, `getVisitedCountryCodes()`,
+`getTravelStats()`.
+
+**Validation.** The build stops, naming the file and the reason, on: a missing
+required key, a local image path that does not exist under `public/`, a
+malformed date or a visit that ends before it starts, bad coordinates, an
+unknown city in a trip, a trip leg whose dates match none of that city's
+`visits`, and the retired keys `lastVisited` / `visitDate` / `travelMonth`.
+`npm run check:content` proves these checks fire.
 
 ### 5.2 MDX Content — `src/content/countries/`
 
@@ -167,14 +193,21 @@ src/content/countries/
 └── ...
 ```
 
-**Each MDX file** uses an enriched set of YAML frontmatter for the `TripInfoBar` and `RatingBadge` UI components:
+**City frontmatter** carries the data keys first, then the display keys used by
+the `TripInfoBar` and `RatingBadge` UI components:
 
 ```mdx
 ---
 title: Bangkok
 description: A city of contrasts where gilded temples stand beside neon-lit skyscrapers.
+nativeName: "กรุงเทพมหานคร"        # optional
+coordinates: [13.7563, 100.5018]  # [lat, lng]
+coverImage: "/images/thailand/bangkok/cover.png"
+gallery:
+  - "/images/thailand/bangkok/wat-arun.png"
+visits:                           # one entry per visit, quoted "YYYY-MM" or "YYYY-MM-DD"
+  - { from: "2026-02", to: "2026-02" }
 idealDuration: "3-5 days"
-lastVisited: "February 2025"
 rating: 4.8
 vibe: "Chaotic & Electric"
 budgetLevel: "budget-friendly"
@@ -191,6 +224,14 @@ Bangkok, or Krung Thep Maha Nakhon, ...
 Use the BTS Skytrain instead of taxis!
 </Tip>
 ```
+
+**Country frontmatter** (`index.mdx`) carries `title`, `description`,
+`nativeName` (optional), `code`, `coordinates`, `coverImage`, then the display
+keys (`region`, `capital`, `bestMonths`, `visaInfo`, `tripsCount`, `totalDays`,
+`rating`, `vibe`, `tags`).
+
+The "Last Visited" tile and every date on cards come from `visits`. A repeat
+visit is a second `visits` entry.
 
 MDX is loaded at build time via `next-mdx-remote/rsc` (in `src/lib/content.tsx`),
 **not** via `@next/mdx` page routes. The compile pipeline uses:
@@ -211,14 +252,41 @@ MDX is loaded at build time via `next-mdx-remote/rsc` (in `src/lib/content.tsx`)
 MDX content is rendered inside the `.mdx-content` CSS class, which provides
 typography styling (see `globals.css`).
 
-### 5.3 Images
+### 5.3 Trips — `src/content/trips/`
+
+One file per trip, named `<yyyy-mm>-<slug>.mdx`. Frontmatter only for now (the
+body is free for a route story later):
+
+```mdx
+---
+title: Japan, October 2025
+home: india/bangalore       # home base, "<country>/<city>" of an existing city file
+legs:                       # in travel order
+  - { city: japan/tokyo, arrive: "2025-10-03", depart: "2025-10-08", transport: flight }
+  - { city: japan/kyoto, arrive: "2025-10-08", depart: "2025-10-12", transport: train }
+---
+```
+
+- `transport` is how that city was reached: `flight`, `train`, `bus`, `car`,
+  `motorbike`, `ferry` or `walk`.
+- Each leg's dates must fall inside one of that city's `visits`, so the two
+  cannot drift apart.
+- `confirmed: false` marks a draft: it may omit `home` and `transport`, and UI
+  should skip or badge it. **Never invent trip dates, order or transport**; ask
+  the owner, or leave the trip as a draft.
+
+Exported from `travel.ts` as `trips: Trip[]` (oldest first).
+
+### 5.4 Images
 
 Images can be:
 
 1. **Local** — placed in `public/images/<country>/<city>/` and referenced as
    `/images/thailand/bangkok/cover.png`
-2. **Remote** — full URLs (e.g. Wikimedia Commons). Remote hosts must be
+2. **Remote** — full `https` URLs (e.g. Wikimedia Commons). Remote hosts must be
    allowlisted in `next.config.ts` → `images.remotePatterns`.
+
+Local paths in frontmatter are checked at build time; a missing file fails the build.
 
 All image paths in code must go through `withBasePath()` (from `src/lib/assets.ts`)
 to prepend the GitHub Pages base path at build time.
@@ -235,17 +303,19 @@ project root. **Read the relevant skill file before making changes:**
 | Add a new country  | `skills/add_country.md`     |
 | Add a new city     | `skills/add_city.md`        |
 
-Each skill covers: data entry in `travel.ts`, MDX content creation (with full
-frontmatter and custom component templates), image generation / placement,
+Each skill covers: MDX content creation (data frontmatter, display frontmatter
+and custom component templates), image generation / placement,
 coordinate handling (including low-res GeoJSON nudging), and a verification
 checklist.
 
 ### Quick Summary
 
-1. **Data** — Add a `Country` / `City` object to `src/data/travel.ts`
-2. **Content** — Create MDX files under `src/content/countries/<slug>/`
-3. **Images** — Place cover + gallery images in `public/images/<slug>/`
-4. **Verify** — `npm run dev` + `npm run build`
+1. **Content** — Create the MDX file under `src/content/countries/<slug>/`; its
+   frontmatter is the data
+2. **Images** — Place cover + gallery images in `public/images/<slug>/`
+3. **Verify** — `npm run dev` + `npm run build`
+
+Never edit `src/data/travel.ts` or `travel.generated.json` to add data.
 
 ---
 
@@ -374,17 +444,23 @@ related to the remark/rehype plugin options not being serializable. The
 
 ### Date Formatting
 
-City `visitDate` is stored as `"YYYY-MM"`. When displaying, append `-01` to
-create a valid date: `new Date(city.visitDate + '-01')`. This avoids timezone
-ambiguity.
+Dates in frontmatter (`visits`, trip legs) are quoted `"YYYY-MM"` or
+`"YYYY-MM-DD"`. An unquoted `2025-10-03` is parsed by YAML as a timestamp and
+rejected by the build.
+
+`city.visitDate` is derived as `"YYYY-MM"` (start of the latest visit). When
+displaying, append `-01` to create a valid date:
+`new Date(city.visitDate + '-01')`. This avoids timezone ambiguity.
 
 ---
 
 ## 11. Quick Reference Commands
 
 ```bash
-npm run dev          # Start dev server (Turbopack)
-npm run build        # Static export to out/
+npm run dev          # Regenerate content data, then start dev server (Turbopack)
+npm run build        # Validate + regenerate content data, then static export to out/
+npm run content      # Regenerate src/data/travel.generated.json from src/content
+npm run check:content # Prove the content validation rejects bad files
 npm run start        # Serve built output locally
 npm run lint         # ESLint check
 npx prettier --write . # Format all files
@@ -401,7 +477,8 @@ When making changes, verify:
 - [ ] No hydration warnings in browser console
 - [ ] Theme toggle works in both light and dark modes
 - [ ] New routes have `generateStaticParams` if they use dynamic segments
-- [ ] Image paths exist and use correct extensions
+- [ ] Image paths exist and use correct extensions (the build checks local paths)
+- [ ] Country/city/trip data changed only in `src/content` frontmatter
 - [ ] `withBasePath()` is used for all asset references
-- [ ] MDX files include extended frontmatter (`title`, `description`, `lastVisited`, `idealDuration`, etc.)
+- [ ] MDX files include extended frontmatter (`title`, `description`, `coordinates`, `coverImage`, `gallery`, `visits`, `idealDuration`, etc.)
 - [ ] Code follows existing patterns (component naming, file structure)

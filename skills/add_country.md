@@ -6,6 +6,10 @@ Use this skill when the user asks to add a **new country** to the travel blog.
 After completing this skill, you will typically also run the `add_city` skill
 to add at least one city within the new country.
 
+A country is **one `index.mdx` plus its cover image**. Country, city and trip
+data all live in `src/content`; `src/data/travel.ts` only re-exports what
+`scripts/content.mjs` generates from it, so never add data there.
+
 ---
 
 ## Inputs Required
@@ -33,8 +37,7 @@ You should **research and determine** the following yourself:
 ### Slug Rules
 
 - Lowercase, hyphenated: `"United States"` → `usa`, `"South Korea"` → `south-korea`
-- Must be unique across all countries in `travel.ts`
-- Must match the directory name: `src/content/countries/<country-slug>/`
+- The slug **is** the directory name: `src/content/countries/<country-slug>/`
 - Keep slugs short and recognizable (prefer `usa` over `united-states`)
 
 ### ISO Code
@@ -62,54 +65,26 @@ Generate a cover image using the `generate_image` tool:
 
 For city-states (like Singapore) or when a specific city defines the country's identity, you can reuse the primary city's cover image as the country cover:
 
-```ts
-coverImage: '/images/singapore/singapore/cover.jpg',
+```yaml
+coverImage: "/images/singapore/singapore/cover.jpg"
 ```
 
 ### Image Path Rules
 
 - Use `.jpg` for new images
-- Path in `travel.ts` is relative to `public/`: `/images/<country-slug>/cover.jpg`
+- Path in frontmatter is relative to `public/`: `/images/<country-slug>/cover.jpg`
+- A local path that does not exist under `public/` **fails the build**
 - **Do NOT** add basePath manually — `withBasePath()` handles this in components
 
 ---
 
-## Step 3 — Add Country Data to `src/data/travel.ts`
+## Step 3 — Create Country MDX Content
 
-Add a new `Country` object to the `countries` array. Follow this exact shape:
-
-```ts
-{
-    slug: '<country-slug>',
-    name: '<Country Display Name>',
-    code: '<XX>',
-    coordinates: [<lat>, <lng>],
-    coverImage: '/images/<country-slug>/cover.jpg',
-    description:
-        '<One to two compelling sentences describing the country. Travel-editorial voice.>',
-    cities: [
-        // Cities will be added here (see add_city skill)
-    ],
-},
-```
-
-### Data Rules
-
-- `name` is the **full display name** (e.g., `'United States'`, `'South Korea'`)
-- `code` is the **ISO 3166-1 alpha-2** code in uppercase
-- `description` should be 1–2 sentences, evocative and editorial
-- `cities` array starts empty — cities are added via the `add_city` skill
-- Place the new country object in a logical position in the array (alphabetically by region, or grouped with nearby countries)
-
----
-
-## Step 4 — Create Country MDX Content
-
-Create the directory and file:
+Create the file (cities go in a `cities/` folder next to it):
 
 ```
 src/content/countries/<country-slug>/index.mdx
-src/content/countries/<country-slug>/cities/    (empty directory, cities go here)
+src/content/countries/<country-slug>/cities/<city-slug>.mdx   (see add_city skill)
 ```
 
 ### Required Frontmatter
@@ -117,7 +92,11 @@ src/content/countries/<country-slug>/cities/    (empty directory, cities go here
 ```yaml
 ---
 title: <Country Name>
-description: <Same description as in travel.ts, or a slightly expanded version>
+description: <One to two compelling sentences in a travel-editorial voice>
+nativeName: "<Name in the local script>" # optional, omit if same as title
+code: "<XX>"
+coordinates: [<lat>, <lng>]
+coverImage: "/images/<country-slug>/cover.jpg"
 region: "<Geographic Region, e.g., Southeast Asia, East Asia, South Asia, Europe>"
 capital: "<Capital City Name>"
 bestMonths: "<Month range, e.g., November – February>"
@@ -133,6 +112,14 @@ tags:
   - <tag-4>
 ---
 ```
+
+### Data Rules
+
+- `title` is the **full display name** (e.g., `United States`, `South Korea`)
+- `code` is the **ISO 3166-1 alpha-2** code in uppercase
+- `description` is used on the country card, in search and on the country page
+- The country's cities are the files in its `cities/` folder; there is no list to maintain
+- Countries and cities are ordered by latest visit, so there is no position to choose
 
 ### Required Content Sections
 
@@ -189,7 +176,7 @@ transport, connectivity, how to structure an itinerary.
 
 ---
 
-## Step 5 — Handle Remote Images (If Applicable)
+## Step 4 — Handle Remote Images (If Applicable)
 
 If you're using any remote image URLs (e.g., Wikimedia Commons) for the country
 cover or city images:
@@ -217,18 +204,19 @@ images: {
 
 ---
 
-## Step 6 — Add Cities
+## Step 5 — Add Cities
 
 After the country is set up, use the **`add_city` skill** to add at least one
 city. A country with zero cities will render as an empty page with no city cards.
 
 ---
 
-## Step 7 — Verify
+## Step 6 — Verify
 
 After the country and at least one city are created:
 
-1. **Run `npm run dev`** and check:
+1. **Run `npm run dev`** (it regenerates the data on start; if the dev server
+   was already running, run `npm run content` so it picks up the new files) and check:
    - The country appears on the home page globe (polygon highlighted via ISO code)
    - The country card appears in the home page grid
    - The country page (`/country/<country-slug>/`) loads with:
@@ -240,7 +228,9 @@ After the country and at least one city are created:
      - City cards grid
    - No hydration errors in the browser console
 
-2. **Run `npm run build`** to confirm static export succeeds (the country route must be generated by `generateStaticParams`)
+2. **Run `npm run build`** to confirm static export succeeds. It validates the
+   content first and stops with the file name and reason on a missing image or a
+   missing/invalid field
 
 ---
 
@@ -250,11 +240,9 @@ After the country and at least one city are created:
 - [ ] ISO 3166-1 alpha-2 code is correct
 - [ ] Country coordinates are the geographic center
 - [ ] Cover image generated and saved to `public/images/<country-slug>/cover.jpg`
-- [ ] Country object added to `countries` array in `src/data/travel.ts`
-- [ ] Content directory created: `src/content/countries/<country-slug>/`
-- [ ] Cities subdirectory created: `src/content/countries/<country-slug>/cities/`
 - [ ] Country MDX file created: `src/content/countries/<country-slug>/index.mdx`
-- [ ] Frontmatter includes all fields: title, description, region, capital, bestMonths, visaInfo, tripsCount, totalDays, rating, vibe, tags
+- [ ] No other file touched (no edits to `src/data/travel.ts`)
+- [ ] Frontmatter includes all fields: title, description, code, coordinates, coverImage, region, capital, bestMonths, visaInfo, tripsCount, totalDays, rating, vibe, tags
 - [ ] MDX content uses custom components: Tip, Highlight
 - [ ] Content is rich, detailed, and written in first-person travel-editorial voice
 - [ ] Remote image hostnames (if any) are added to `next.config.ts`
@@ -268,15 +256,13 @@ After the country and at least one city are created:
 
 ```
 src/
-├── data/
-│   └── travel.ts                          # ← Country + Cities added here
-├── content/
-│   └── countries/
-│       └── <country-slug>/
-│           ├── index.mdx                  # ← Country narrative
-│           └── cities/
-│               ├── <city-1-slug>.mdx      # ← City 1 narrative
-│               └── <city-2-slug>.mdx      # ← City 2 narrative
+└── content/
+    └── countries/
+        └── <country-slug>/
+            ├── index.mdx                  # ← Country data + narrative
+            └── cities/
+                ├── <city-1-slug>.mdx      # ← City 1 data + narrative
+                └── <city-2-slug>.mdx      # ← City 2 data + narrative
 public/
 └── images/
     └── <country-slug>/

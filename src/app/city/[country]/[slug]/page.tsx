@@ -88,6 +88,10 @@ export default async function CityPage({ params }: CityPageProps) {
   const relatedCities = country.cities.filter((c) => c.slug !== slug);
   const description = cityContent?.frontmatter.description ?? city.description;
   const fm = cityContent?.frontmatter;
+  const lastVisited = new Date(city.visitDate + '-01').toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <div>
@@ -116,12 +120,7 @@ export default async function CityPage({ params }: CityPageProps) {
           </div>
           <div className="flex items-center gap-1">
             <Calendar className="h-4 w-4" />
-            <span>
-              {new Date(city.visitDate + '-01').toLocaleDateString('en-US', {
-                month: 'long',
-                year: 'numeric',
-              })}
-            </span>
+            <span>{lastVisited}</span>
           </div>
         </div>
         {/* Rating & Vibe badges */}
@@ -140,7 +139,7 @@ export default async function CityPage({ params }: CityPageProps) {
         <AnimatedSection direction="up" delay={0.1}>
           <section className="border-b border-base-300 bg-base-200/30">
             <div className="container mx-auto px-4">
-              <TripInfoBar frontmatter={fm} />
+              <TripInfoBar frontmatter={{ ...fm, lastVisited }} />
             </div>
           </section>
         </AnimatedSection>
