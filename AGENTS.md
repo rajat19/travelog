@@ -9,15 +9,18 @@
 ## 1. Project Overview
 
 Travelog is a **personal travel blog** built as a statically-exported Next.js
-site and deployed to **GitHub Pages**. The site features:
+site and deployed to **GitHub Pages**. Its look is the **Field Atlas**: survey
+paper, contour lines, an ink globe, coordinates as ornament. The site features:
 
-- An interactive **3D globe** (react-globe.gl) on the homepage with markers for
-  every visited city
-- Per-**country** pages listing cities
-- Per-**city** pages with MDX narrative content and photo galleries
-- A custom **"Golden Hour"** color theme (light/dark) powered by DaisyUI v5
+- One live **ink globe** (Canvas 2D, no WebGL) that persists across pages: whole
+  on the home page, a lens on country and city pages
+- A **home page** laid out as an atlas: plates, entry stamps on a passport
+  spread, the journey on a time scale with boarding-pass tickets, a gazetteer
+- Per-**country** sheets: entry stamp, facts ledger, trips rail, places, essay
+- Per-**city** pages: plate, facts ledger, visits rail, the story with
+  handwritten margin notes, flip postcards
+- Light ("survey paper") and dark ("night chart") themes powered by DaisyUI v5
 - Fuzzy **search** across all destinations (fuse.js)
-- **Framer Motion** page transitions and micro-animations
 
 ---
 
@@ -29,11 +32,10 @@ site and deployed to **GitHub Pages**. The site features:
 | Language       | **TypeScript** (strict)                             |
 | Styling        | **Tailwind CSS v4** + **DaisyUI v5**                |
 | Content        | **MDX** via `next-mdx-remote/rsc` (server-side)    |
-| Globe          | `react-globe.gl` (dynamic import, client-only)     |
-| Animations     | `framer-motion`                                    |
+| Globe          | `LiveGlobe` (own Canvas 2D renderer, Natural Earth 1:110m) |
+| Animations     | CSS + the View Transitions API (`TransitionLink`)  |
 | Search         | `fuse.js`                                          |
-| Icons          | `lucide-react`                                     |
-| Fonts          | Google Fonts — **Inter** (body), **Playfair Display** (headings) |
+| Fonts          | Google Fonts — **Fraunces** (display), **Source Serif 4** (text), **IBM Plex Mono** (labels), **Noto Serif Thai** (Thai names), **Caveat** (handwriting) |
 | Deployment     | GitHub Actions → GitHub Pages (static `out/` dir)  |
 
 ---
@@ -54,9 +56,10 @@ travelog/
 │   └── ne_110m_admin_0_countries.geojson  # Globe country polygons
 ├── src/
 │   ├── app/                       # Next.js App Router pages
-│   │   ├── layout.tsx             # Root layout (fonts, ThemeProvider, Header/Footer)
-│   │   ├── page.tsx               # Home page (Hero, Globe, Stats, Cards)
-│   │   ├── globals.css            # Tailwind imports, DaisyUI themes, MDX prose styles
+│   │   ├── layout.tsx             # Root layout (fonts, ThemeProvider, Masthead, GlobeDock, footer)
+│   │   ├── page.tsx               # Home (hero globe, plates, entries, journey, gazetteer)
+│   │   ├── globals.css            # Tailwind imports, the two DaisyUI themes, base rules
+│   │   ├── atlas.css              # The Field Atlas look: .atlas-* and .far-* classes
 │   │   ├── country/[slug]/page.tsx
 │   │   └── city/[country]/[slug]/page.tsx
 │   ├── components/                # React components (see §4)
@@ -71,7 +74,10 @@ travelog/
 │   │   └── travel.generated.json  # Gitignored, written by scripts/content.mjs
 │   └── lib/
 │       ├── assets.ts              # withBasePath() for GitHub Pages prefix
-│       └── content.tsx            # MDX loading via next-mdx-remote/rsc
+│       ├── atlas.ts               # Plates, the journey (trips + loose visits), airport codes, photo notes
+│       ├── content.tsx            # MDX loading via next-mdx-remote/rsc
+│       ├── format.ts              # Date / coordinate / stay formatters (+ format.check.mjs)
+│       └── geo.ts                 # Sphere maths for the globe (+ geo.check.mjs)
 ├── mdx-components.tsx             # Required MDX component overrides (Next.js)
 ├── next.config.ts                 # Static export, MDX, basePath config
 ├── tsconfig.json
@@ -85,20 +91,36 @@ travelog/
 
 | Component            | Type           | Purpose                                           |
 | -------------------- | -------------- | ------------------------------------------------- |
-| `ThemeProvider`       | Client         | React context for light/dark theme; persists to localStorage |
-| `ThemeToggle`         | Client         | Sun/Moon toggle button; uses `mounted` guard to avoid hydration mismatch |
-| `Header`             | Client         | Sticky nav with mobile hamburger, search toggle, theme toggle |
-| `Footer`             | Server(ish)    | Static footer content                             |
-| `GlobeVisualization` | Client         | 3D globe with country polygons + city markers; dynamic import for SSR safety |
-| `HeroSection`        | Client         | Animated hero with travel taglines                |
-| `TravelStats`        | Client         | Animated counters (countries, cities, photos)     |
-| `CountryCard`        | Client         | Card with cover image + description for country grid |
-| `CityCard`           | Client         | Card with cover image + description for city grid |
-| `CityContent`        | **Server**     | Async component that loads + renders city MDX      |
-| `CountryContent`     | **Server**     | Async component that loads + renders country MDX   |
-| `PhotoGrid`          | Client         | Masonry-style gallery with lightbox                |
-| `SearchBar`          | Client         | Fuse.js fuzzy search across all cities             |
-| `BrandMark`          | Server         | SVG logo / branding element                        |
+| `ThemeProvider`      | Client         | React context for light/dark theme; persists to localStorage |
+| `ThemeToggle`        | Client         | "Night" / "Day" button in the masthead             |
+| `Masthead`           | Client         | Wordmark, section links, search toggle, theme toggle |
+| `SearchBar`          | Client         | Fuse.js fuzzy search across countries and cities, opens under the masthead |
+| `GlobeDock`          | Client         | Mounted once in the root layout; moves the one globe into the page's `[data-globe-slot]` and picks the view from the route |
+| `LiveGlobe`          | Client         | The Canvas 2D ink globe: flies between views, unrolls to a flat map, replays the journey, shades the night side |
+| `TransitionLink`     | Client         | `next/link` wrapped in `document.startViewTransition` (plate → city plate morph) |
+| `Contours`           | Server         | SVG contour lines behind page headers              |
+| `Plate`              | Server         | A city's cover photo as a captioned, numbered plate that links to its page |
+| `Stamp`              | Server         | SVG rubber entry stamp (round, rect, oval, hex)    |
+| `TimeScale`, `Ticket`, `TicketFacts` | Server | `Journey.tsx`: the ruled time scale and boarding-pass tickets for trips and visits |
+| `Postcard`           | Client         | Gallery photo; turns over to a handwritten note when it has one |
+| `Photo`              | Server/Client  | `<picture>` over the photo manifest (see §5.4)     |
+| `blocks` (`mdx.tsx`) | Server         | The MDX callouts; they only emit `mdx-block` class names, styled in `atlas.css` |
+
+### The globe slot
+
+There is **one** globe. A page that wants it renders an empty
+`<div data-globe-slot className="far-globe-slot" />`; `GlobeDock` moves the
+persistent canvas into it after every navigation and derives the view from the
+pathname (`/` whole globe, `/country/<slug>` a lens on the country,
+`/city/<country>/<slug>` a locator on the city). Never mount a second `LiveGlobe`.
+
+### Dates, trips and "Unconfirmed"
+
+`src/lib/atlas.ts` builds `journey`: every trip in `src/content/trips`, plus each
+city visit that no trip leg covers as its own single stop. Nothing is inferred.
+A ticket shows **Unconfirmed** only for a trip with `confirmed: false`. Exact
+dates (`YYYY-MM-DD`) print as "08 – 12 Oct · 4 nights" and a leg's `transport`
+as "By train, from Tokyo"; a month-only date prints the month and nothing more.
 
 ### Hydration Safety
 
@@ -117,8 +139,9 @@ if (!mounted) return <PlaceholderSkeleton />;
 ```
 
 This prevents the server-rendered HTML from differing from the first client
-render (Next.js hydration mismatch errors). `ThemeToggle` is the canonical
-example.
+render (Next.js hydration mismatch errors). `GlobeDock` is the canonical
+example: its portal has no server HTML to match, so it renders only after
+hydration.
 
 Do **not** write `useEffect(() => setMounted(true), [])`: ESLint rejects it
 (`react-hooks/set-state-in-effect`). The same goes for copying browser state
@@ -204,8 +227,9 @@ src/content/countries/
 └── ...
 ```
 
-**City frontmatter** carries the data keys first, then the display keys used by
-the `TripInfoBar` and `RatingBadge` UI components:
+**City frontmatter** carries the data keys first, then the display keys shown in
+the page's facts ledger (`idealDuration`, `bestTimeToVisit`, `weather`,
+`language`, `currency`, `timezone`, `dailyBudget`, `vibe`), `rating` and `tags`:
 
 ```mdx
 ---
@@ -238,11 +262,12 @@ Use the BTS Skytrain instead of taxis!
 
 **Country frontmatter** (`index.mdx`) carries `title`, `description`,
 `nativeName` (optional), `code`, `coordinates`, `coverImage`, then the display
-keys (`region`, `capital`, `bestMonths`, `visaInfo`, `tripsCount`, `totalDays`,
-`rating`, `vibe`, `tags`).
+keys (`region`, `capital`, `bestMonths`, `visaInfo`, `totalDays`, `vibe`). The
+sheet's "Trips on record" counts the trip files that pass through the country;
+`tripsCount`, `rating` and `tags` in country frontmatter are not displayed.
 
-The "Last Visited" tile and every date on cards come from `visits`. A repeat
-visit is a second `visits` entry.
+Every date on the site (plates, tickets, stamps, gazetteer) comes from `visits`
+and trip legs. A repeat visit is a second `visits` entry.
 
 MDX is loaded at build time via `next-mdx-remote/rsc` (in `src/lib/content.tsx`),
 **not** via `@next/mdx` page routes. The compile pipeline uses:
@@ -260,8 +285,10 @@ MDX is loaded at build time via `next-mdx-remote/rsc` (in `src/lib/content.tsx`)
 - `<Accommodation title="...">`
 - `<Budget>`
 
-MDX content is rendered inside the `.mdx-content` CSS class, which provides
-typography styling (see `globals.css`).
+MDX content is rendered inside `.atlas-prose` (see `atlas.css`): `##` headings
+are numbered sections, the paragraph after an opening blockquote gets a drop cap,
+`<Tip>` becomes a handwritten margin note and the other callouts ruled ledger
+blocks. Style `###` in `atlas.css` before using it; no content does yet.
 
 ### 5.3 Trips — `src/content/trips/`
 
@@ -282,8 +309,8 @@ legs:                       # in travel order
   `motorbike`, `ferry` or `walk`.
 - Each leg's dates must fall inside one of that city's `visits`, so the two
   cannot drift apart.
-- `confirmed: false` marks a draft: it may omit `home` and `transport`, and UI
-  should skip or badge it. **Never invent trip dates, order or transport**; ask
+- `confirmed: false` marks a draft: it may omit `home` and `transport`, and the
+  site badges its ticket "Unconfirmed". **Never invent trip dates, order or transport**; ask
   the owner, or leave the trip as a draft.
 
 Exported from `travel.ts` as `trips: Trip[]` (oldest first).
@@ -342,31 +369,35 @@ Never edit `src/data/travel.ts` or `travel.generated.json` to add data.
 
 ### DaisyUI v5 Themes (Tailwind v4 Plugin Syntax)
 
-Two custom themes are defined in `globals.css` using the `@plugin "daisyui/theme"` directive:
+The Field Atlas palette is two themes defined in `globals.css` with the
+`@plugin "daisyui/theme"` directive:
 
-- **`golden-hour-light`** — warm cream/amber palette (default)
-- **`golden-hour-dark`** — rich charcoal with amber accents
+- **`golden-hour-light`** — survey paper and blue-black ink (default)
+- **`golden-hour-dark`** — a night chart: deep blue, chalk, lamp-lit amber
 
-The active theme is stored in `localStorage` as `travelog-theme` and applied
-via `data-theme` attribute on `<html>`.
+The names predate the Field Atlas and are kept because the active theme is
+stored in `localStorage` as `travelog-theme` (renaming would drop saved choices).
+It is applied via the `data-theme` attribute on `<html>`.
 
-### Adding a New Theme
-
-1. Add a new `@plugin "daisyui/theme" { name: "my-new-theme"; ... }` block in
-   `globals.css`, following the existing pattern.
-2. Update the `Theme` type union in `ThemeProvider.tsx`.
-3. Update `ThemeToggle.tsx` if switching logic needs to cycle through more than
-   two themes.
+Non-palette variables (paper grain, shadows, card colour, the globe's night
+shade) are set on `.far-root` in `atlas.css`, with a
+`[data-theme='golden-hour-dark'] .far-root` override.
 
 ### Styling Conventions
 
-- Use **DaisyUI semantic classes** (`btn`, `card`, `badge`, etc.) for UI
-  components.
-- Use DaisyUI **color tokens** (`text-base-content`, `bg-base-200`,
-  `text-primary`, etc.) — never hardcode hex colors in component markup.
-- Use Tailwind utilities for spacing, layout, and responsive breakpoints.
-- The `font-heading` and `font-body` CSS custom properties map to Playfair
-  Display and Inter respectively.
+- The look lives in `src/app/atlas.css` as plain classes: `.atlas-*` for type,
+  map frame, ledger, gazetteer, prose and plate; `.far-*` for page layout, the
+  globe dock, stamps, tickets and postcards. Reuse them before adding new ones.
+- Use DaisyUI **color tokens** (`text-base-content`, `bg-base-100`,
+  `text-primary`, `var(--color-accent)`, etc.) — never hardcode colors in
+  component markup. DaisyUI component classes (`btn`, `card`) are not used.
+- Use Tailwind utilities for small spacing and responsive tweaks.
+- `globals.css` sets `font-family` on bare `h1`–`h6` unlayered, which beats
+  Tailwind utilities: heading type comes from classes (`.atlas-display`).
+- Type: `.atlas-display` (Fraunces, `SOFT` 0, `WONK` 0), body text in Source
+  Serif 4, `.atlas-mono` (IBM Plex Mono, uppercase labels). Font variables:
+  `--font-atlas-display`, `--font-atlas-body`, `--font-atlas-mono`,
+  `--font-far-thai`, `--font-far-hand`.
 
 ---
 
@@ -426,20 +457,16 @@ Run `npx prettier --write .` to format. ESLint is configured with
 Client components that read `localStorage`, `window`, or render different
 content on server vs. client **will** cause React hydration errors. Always use
 the `useSyncExternalStore`-based `mounted` guard (see §4), not a `setState`
-inside `useEffect`. The `ThemeToggle` component is the main example.
+inside `useEffect`. `GlobeDock` is the main example.
 
-### Globe SSR
+### The Globe
 
-`react-globe.gl` depends on `three.js` and WebGL, which don't exist on the
-server. The Globe component uses a dynamic import inside `useEffect`:
-
-```tsx
-useEffect(() => {
-  import('react-globe.gl').then((mod) => setGlobeComponent(() => mod.default));
-}, []);
-```
-
-Never try to import `react-globe.gl` at the top level of a module.
+`LiveGlobe` draws on a 2D canvas and reads its colours from the DaisyUI tokens
+in scope, so it repaints itself when `data-theme` changes. It fetches
+`public/ne_110m_admin_0_countries.geojson` once per session. 1:110m coastlines
+look blocky past about 3x zoom, so city views stop there. After editing
+`src/lib/geo.ts` run `node src/lib/geo.check.mjs`; after editing
+`src/lib/format.ts` run `node src/lib/format.check.mjs`.
 
 ### MDX Loading
 
@@ -467,9 +494,9 @@ Dates in frontmatter (`visits`, trip legs) are quoted `"YYYY-MM"` or
 `"YYYY-MM-DD"`. An unquoted `2025-10-03` is parsed by YAML as a timestamp and
 rejected by the build.
 
-`city.visitDate` is derived as `"YYYY-MM"` (start of the latest visit). When
-displaying, append `-01` to create a valid date:
-`new Date(city.visitDate + '-01')`. This avoids timezone ambiguity.
+`city.visitDate` is derived as `"YYYY-MM"` (start of the latest visit). Display
+dates with `formatVisit()` / `formatStay()` from `src/lib/format.ts`, which
+format in UTC so a month never slips a day across timezones.
 
 ---
 
@@ -482,6 +509,7 @@ npm run content      # Regenerate src/data/travel.generated.json from src/conten
 npm run check:content # Prove the content validation rejects bad files
 npm run start        # Serve built output locally
 npm run lint         # ESLint check
+node src/lib/geo.check.mjs && node src/lib/format.check.mjs  # Self-checks for the pure helpers
 npm run photos       # Regenerate image variants + src/data/photos.json
 npx prettier --write . # Format all files
 ```
@@ -495,7 +523,7 @@ When making changes, verify:
 - [ ] `npm run dev` starts without errors
 - [ ] `npm run build` completes (static export, all routes generated)
 - [ ] No hydration warnings in browser console
-- [ ] Theme toggle works in both light and dark modes
+- [ ] Theme toggle and search work, and the page reads well in both light and dark
 - [ ] New routes have `generateStaticParams` if they use dynamic segments
 - [ ] Image paths exist and use correct extensions (the build checks local paths)
 - [ ] Country/city/trip data changed only in `src/content` frontmatter

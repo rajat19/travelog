@@ -15,8 +15,6 @@ export interface TravelContentFrontmatter {
 
     // ── Trip metadata (scalar values for page layout) ──
     idealDuration?: string;
-    /** Not read from MDX: the city page fills it in from the city's `visits`. */
-    lastVisited?: string;
     bestTimeToVisit?: string;
     weather?: string;
     language?: string;
