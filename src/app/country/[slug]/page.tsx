@@ -49,6 +49,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   const { content, frontmatter: fm = {} } = (await getCountryContent(slug)) ?? {};
   const entries = journeyThrough(country);
+  const arrival = firstArrival(country);
   const tripCount = entries.filter((entry) => entry.trip).length;
   const index = countries.indexOf(country);
   const next = countries[(index + 1) % countries.length];
@@ -79,14 +80,16 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </p>
             <div className="far-country-title">
               <h1 className="atlas-display far-city-title">{country.name}</h1>
-              <Stamp
-                shape="round"
-                name={country.name.toUpperCase()}
-                date={formatVisit(firstArrival(country)).toUpperCase()}
-                code={country.code}
-                note="FIRST ENTRY"
-                className="far-country-stamp text-accent"
-              />
+              {arrival && (
+                <Stamp
+                  shape="round"
+                  name={country.name.toUpperCase()}
+                  date={formatVisit(arrival).toUpperCase()}
+                  code={country.code}
+                  note="FIRST ENTRY"
+                  className="far-country-stamp text-accent"
+                />
+              )}
             </div>
             {country.nativeName && country.nativeName !== country.name && (
               <p className="far-native" lang={nativeLang(country.slug)}>
@@ -124,41 +127,43 @@ export default async function CountryPage({ params }: CountryPageProps) {
             Fig. 1 — {country.name}, {country.cities.length}{' '}
             {country.cities.length === 1 ? 'place' : 'places'}
           </p>
-          <section className="far-rail__section" aria-label="Trips">
-            <header className="far-rail__head">
-              <h2 className="atlas-display">Trips</h2>
-              <p className="atlas-mono">
-                {entries.length} · {formatVisit(entries[0].stops[0].from)} –{' '}
-                {formatVisit(entries[entries.length - 1].stops[0].from)}
-              </p>
-            </header>
-            <TimeScale ticks={4} pins={entries.map(entryPin)} />
-            <ol className="far-tickets far-tickets--rail">
-              {entries.map((entry) => {
-                const { from } = entry.stops[0];
-                return (
-                  <Ticket
-                    key={entry.trip?.slug ?? `${cityId(entry.stops[0].city)} ${from}`}
-                    label={entryLabel(entry)}
-                    from={from}
-                    code={airportCode(entry.stops[0].city)}
-                    draft={entry.trip?.confirmed === false}
-                  >
-                    <p className="far-ticket__stops">
-                      {entry.stops.map((stop) => (
-                        <Link key={cityId(stop.city)} href={cityHref(stop.city)}>
-                          {stop.city.name}
-                        </Link>
-                      ))}
-                    </p>
-                    <TicketFacts
-                      rows={[['Dates', formatStay(from, entry.stops[entry.stops.length - 1].to)]]}
-                    />
-                  </Ticket>
-                );
-              })}
-            </ol>
-          </section>
+          {entries.length > 0 && (
+            <section className="far-rail__section" aria-label="Trips">
+              <header className="far-rail__head">
+                <h2 className="atlas-display">Trips</h2>
+                <p className="atlas-mono">
+                  {entries.length} · {formatVisit(entries[0].stops[0].from)} –{' '}
+                  {formatVisit(entries[entries.length - 1].stops[0].from)}
+                </p>
+              </header>
+              <TimeScale ticks={4} pins={entries.map(entryPin)} />
+              <ol className="far-tickets far-tickets--rail">
+                {entries.map((entry) => {
+                  const { from } = entry.stops[0];
+                  return (
+                    <Ticket
+                      key={entry.trip?.slug ?? `${cityId(entry.stops[0].city)} ${from}`}
+                      label={entryLabel(entry)}
+                      from={from}
+                      code={airportCode(entry.stops[0].city)}
+                      draft={entry.trip?.confirmed === false}
+                    >
+                      <p className="far-ticket__stops">
+                        {entry.stops.map((stop) => (
+                          <Link key={cityId(stop.city)} href={cityHref(stop.city)}>
+                            {stop.city.name}
+                          </Link>
+                        ))}
+                      </p>
+                      <TicketFacts
+                        rows={[['Dates', formatStay(from, entry.stops[entry.stops.length - 1].to)]]}
+                      />
+                    </Ticket>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
         </aside>
 
         <div className="far-main">

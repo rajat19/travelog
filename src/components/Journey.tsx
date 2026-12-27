@@ -13,15 +13,13 @@ const decimal = (month: string) => yearOf(month) + (Number(month.slice(5, 7)) - 
 
 /**
  * Time drawn the way an atlas draws distance: a ruled scale bar, one division per year,
- * with a pin where each trip falls. `labels` names the pins (use it when they are few).
+ * with a pin where each trip or visit falls.
  */
 export function TimeScale({
   pins,
-  labels = false,
   ticks = 9,
 }: {
   pins: Pin[];
-  labels?: boolean;
   /** Most year labels that fit under the bar (fewer in the narrow rail). */
   ticks?: number;
 }) {
@@ -35,11 +33,9 @@ export function TimeScale({
 
   return (
     <div
-      className={`far-scale ${labels ? 'far-scale--labelled' : ''}`}
+      className="far-scale"
       role="img"
-      aria-label={`Time scale from ${first} to ${last - 1}: ${pins.length} ${pins.length === 1 ? 'trip' : 'trips'}, ${pins
-        .map((pin) => formatVisit(pin.month))
-        .join(', ')}`}
+      aria-label={`Time scale from ${first} to ${last - 1}: ${pins.map((pin) => formatVisit(pin.month)).join(', ')}`}
     >
       <div className="far-scale__pins">
         {pins.map((pin, i) => (
@@ -47,11 +43,8 @@ export function TimeScale({
             key={`${pin.month}-${i}`}
             className="far-scale__pin"
             data-draft={pin.draft || undefined}
-            data-row={i % 2}
             style={{ left: at(pin.month), ['--weight' as string]: Math.min(4, pin.weight) }}
-          >
-            {labels && <b className="atlas-mono">{formatVisit(pin.month)}</b>}
-          </span>
+          />
         ))}
       </div>
       <div className="far-scale__bar">
@@ -127,15 +120,25 @@ export function Ticket({ label, from, code, draft, children }: TicketProps) {
   );
 }
 
-/** Label/value rows on a ticket. Rows without a value are left out, never filled in. */
-export function TicketFacts({ rows }: { rows: [label: string, value: React.ReactNode][] }) {
+/**
+ * Label/value rows on a ticket. Rows without a value are left out, never filled in. A row
+ * flagged `draft` comes from a trip the content marks `confirmed: false` and says so.
+ */
+export function TicketFacts({
+  rows,
+}: {
+  rows: [label: string, value: React.ReactNode, draft?: boolean][];
+}) {
   const known = rows.filter(([, value]) => value);
   if (!known.length) return null;
   return (
     <dl className="far-ticket__facts">
-      {known.map(([label, value]) => (
+      {known.map(([label, value, draft]) => (
         <div key={label}>
-          <dt className="atlas-mono">{label}</dt>
+          <dt className="atlas-mono">
+            {label}
+            {draft && <span className="far-ticket__badge">Unconfirmed</span>}
+          </dt>
           <dd>{value}</dd>
         </div>
       ))}

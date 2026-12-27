@@ -27,12 +27,13 @@ const TILTS = [-8, 5, -3, 9, -11, 4, 7, -5, 3, -9, 8];
 
 export default function Home() {
   const stats = getTravelStats();
-  const arrivals = countries.map(firstArrival);
+  // A country file with no city yet has no arrival to stamp.
+  const stamped = countries.filter((country) => country.cities.length > 0);
   const elsewhere = getAllCities().filter((city) => !homePlates.includes(city));
   const firstYear = journey[0].stops[0].from.slice(0, 4);
   const lastYear = journey[journey.length - 1].stops[0].from.slice(0, 4);
   const tripCount = journey.filter((entry) => entry.trip).length;
-  const half = Math.ceil(countries.length / 2);
+  const half = Math.ceil(stamped.length / 2);
 
   return (
     <>
@@ -110,19 +111,19 @@ export default function Home() {
           </p>
         </header>
         <div className="far-spread">
-          {[countries.slice(0, half), countries.slice(half)].map((page, p) => (
+          {[stamped.slice(0, half), stamped.slice(half)].map((page, p) => (
             <div key={p} className="far-spread__page">
               <p className="far-spread__no atlas-mono">Entries · {12 + p}</p>
               <ul className="far-entries">
                 {page.map((country) => {
-                  const i = countries.indexOf(country);
+                  const i = stamped.indexOf(country);
                   return (
                     <li key={country.slug} style={{ rotate: `${TILTS[i % TILTS.length]}deg` }}>
                       <Link href={countryHref(country)} className={INKS[i % INKS.length]}>
                         <Stamp
                           shape={SHAPES[i % SHAPES.length]}
                           name={country.name.toUpperCase()}
-                          date={formatVisit(arrivals[i]).toUpperCase()}
+                          date={formatVisit(firstArrival(country)!).toUpperCase()}
                           code={country.code}
                           note={`ENTRY · ${country.cities.length} ${country.cities.length === 1 ? 'PLACE' : 'PLACES'}`}
                         />

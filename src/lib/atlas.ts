@@ -24,7 +24,7 @@ const allCities = getAllCities();
 export const citiesByVisit = [...allCities].sort((a, b) => a.visitDate.localeCompare(b.visitDate));
 
 /** First arrival in a country: the earliest visit to any of its cities, as "YYYY-MM". */
-export const firstArrival = (country: Country) =>
+export const firstArrival = (country: Country): string | undefined =>
   country.cities
     .map((city) => city.visits[0].from.slice(0, 7))
     .sort((a, b) => a.localeCompare(b))[0];
@@ -75,11 +75,20 @@ export interface JourneyEntry {
 const month = (date: string) => date.slice(0, 7);
 const legCity = (leg: TripLeg) => getCityBySlug(...(leg.city.split('/') as [string, string]))!;
 
+/** a <= b at the precision both dates have: the rule scripts/content.mjs validates legs with. */
+const notAfter = (a: string, b: string) => {
+  const n = Math.min(a.length, b.length);
+  return a.slice(0, n) <= b.slice(0, n);
+};
+
 /** The trip leg that records this visit to this city, if the content has one. */
 export function legOf(city: City, visit: Visit): { trip: Trip; index: number } | undefined {
   for (const trip of trips) {
     const index = trip.legs.findIndex(
-      (leg) => leg.city === cityId(city) && month(leg.arrive) === month(visit.from)
+      (leg) =>
+        leg.city === cityId(city) &&
+        notAfter(leg.arrive, visit.to) &&
+        notAfter(visit.from, leg.depart)
     );
     if (index >= 0) return { trip, index };
   }

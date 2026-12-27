@@ -872,11 +872,11 @@ a.atlas-plate:hover {
     gap: clamp(1.75rem, 3.2vw, 3.5rem);
   }
 
-  .far-plate-card:nth-child(2) {
+  .far-plates .far-plate-card:nth-child(2) {
     margin-top: 5.5rem;
   }
 
-  .far-plate-card:nth-child(3) {
+  .far-plates .far-plate-card:nth-child(3) {
     margin-top: 11rem;
   }
 }
@@ -1045,18 +1045,10 @@ a.atlas-plate:hover {
   padding: 2.4rem 1.5rem 0;
 }
 
-.far-scale--labelled {
-  padding-top: 4.4rem;
-}
-
 .far-scale__pins {
   position: absolute;
   inset: 0 1.5rem auto;
   height: 1.9rem;
-}
-
-.far-scale--labelled .far-scale__pins {
-  height: 3.9rem;
 }
 
 .far-scale__pin {
@@ -1085,19 +1077,6 @@ a.atlas-plate:hover {
   width: 1px;
   height: 0.5rem;
   background: var(--color-primary);
-}
-
-.far-scale__pin b {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.far-scale__pin[data-row='1'] b {
-  bottom: calc(100% + 1.75rem);
 }
 
 /* A map scale bar: alternate divisions filled, one division to the year. */
@@ -1198,12 +1177,9 @@ a.atlas-plate:hover {
 }
 
 .far-ticket__badge {
+  padding: 0 0.4rem;
   font-size: 0.62rem;
   letter-spacing: 0.06em;
-}
-
-.far-ticket__badge {
-  padding: 0 0.4rem;
   border: 1px solid currentColor;
   color: var(--color-accent);
 }
@@ -1233,24 +1209,8 @@ a.atlas-plate:hover {
   text-underline-offset: 0.2em;
 }
 
-/* A stop inferred from old data, inside an otherwise confirmed trip. */
-.far-ticket__stops [data-draft] {
-  font-style: italic;
-  color: var(--far-faint);
-}
-
-.far-ticket__stops [data-draft]::after {
-  content: ' ?';
-  color: var(--color-accent);
-}
-
 .far-ticket__stops a:hover {
   color: var(--color-primary);
-}
-
-.far-ticket__meta {
-  margin-top: 0.5rem;
-  color: var(--far-faint);
 }
 
 .far-ticket__facts {
@@ -1259,6 +1219,9 @@ a.atlas-plate:hover {
 }
 
 .far-ticket__facts dt {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
   color: var(--far-faint);
 }
 
@@ -1593,9 +1556,10 @@ a.atlas-plate:hover {
   }
 }
 
-/* Beside the rail the main column is narrow: plates and the list sit side by side only when wide. */
+/* Beside the rail the main column is narrow: a lone plate and the list sit side by side only
+   when wide. Several plates keep the full width and the list runs under them. */
 @media (min-width: 90rem) {
-  .far-places:has(.far-places__plates):has(.far-places__list) {
+  .far-places:has(.far-places__plates > :only-child):has(.far-places__list) {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
   }

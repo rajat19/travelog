@@ -182,16 +182,10 @@ export default async function CityPage({ params }: CityPageProps) {
                         ],
                         [
                           'Same trip',
-                          !companions ? (
-                            'Not filed under a trip'
-                          ) : (
-                            <>
-                              {companions.length ? companions.join(' · ') : 'Only this stop'}
-                              {!leg?.trip.confirmed && (
-                                <span className="far-ticket__badge atlas-mono">Unconfirmed</span>
-                              )}
-                            </>
-                          ),
+                          !companions
+                            ? 'Not filed under a trip'
+                            : companions.join(' · ') || 'Only this stop',
+                          leg?.trip.confirmed === false,
                         ],
                       ]}
                     />
