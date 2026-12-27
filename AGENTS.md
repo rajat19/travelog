@@ -377,7 +377,10 @@ The Field Atlas palette is two themes defined in `globals.css` with the
 
 The names predate the Field Atlas and are kept because the active theme is
 stored in `localStorage` as `travelog-theme` (renaming would drop saved choices).
-It is applied via the `data-theme` attribute on `<html>`.
+It is applied via the `data-theme` attribute on `<html>`: an inline script in
+the root layout's `<head>` sets it before the first paint (so a saved dark theme
+never flashes light), and `ThemeProvider.setTheme` sets it on a toggle. That
+script repeats the storage key and theme names; change them in both places.
 
 Non-palette variables (paper grain, shadows, card colour, the globe's night
 shade) are set on `.far-root` in `atlas.css`, with a

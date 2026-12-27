@@ -1,13 +1,15 @@
 'use client';
 
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 type Theme = 'golden-hour-light' | 'golden-hour-dark';
 const DEFAULT_THEME: Theme = 'golden-hour-light';
 const STORAGE_KEY = 'travelog-theme';
 
 // localStorage is read as an external store: the server render and hydration use
-// DEFAULT_THEME, and the saved theme is applied right after without a setState in an effect.
+// DEFAULT_THEME, and React switches to the saved theme right after without a setState in an
+// effect. The <html data-theme> attribute itself is set before first paint by the inline
+// script in the root layout, and by setTheme below from then on.
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
@@ -28,10 +30,6 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const theme = useSyncExternalStore(subscribe, getSavedTheme, getServerTheme);
-
-    useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-    }, [theme]);
 
     const setTheme = (newTheme: Theme) => {
         localStorage.setItem(STORAGE_KEY, newTheme);

@@ -54,6 +54,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before the first paint, so a saved dark theme never shows the light page first.
+// Keep the key and theme names in step with ThemeProvider.
+const applySavedTheme = `try{var t=localStorage.getItem('travelog-theme');if(t==='golden-hour-light'||t==='golden-hour-dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const stats = getTravelStats();
   const places: DockPlace[] = citiesByVisit.map((city) => ({
@@ -72,6 +76,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
   return (
     <html lang="en" data-theme="golden-hour-light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
+      </head>
       <body
         className={`${display.variable} ${body.variable} ${mono.variable} ${thai.variable} ${hand.variable} antialiased`}
       >
