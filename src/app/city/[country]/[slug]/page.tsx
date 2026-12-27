@@ -1,31 +1,34 @@
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { ArrowLeft, MapPin, Calendar } from 'lucide-react';
-import { countries, getCityBySlug, getCountryBySlug } from '@/data/travel';
-import { CityContent } from '@/components/CityContent';
-import { PhotoGrid } from '@/components/PhotoGrid';
-import { CityCard } from '@/components/CityCard';
-import { TripInfoBar } from '@/components/TripInfoBar';
-import { RatingBadge } from '@/components/RatingBadge';
-import { ParallaxHero } from '@/components/ParallaxHero';
-import { ReadingProgress } from '@/components/ReadingProgress';
-import { AnimatedSection } from '@/components/AnimatedSection';
-import { TableOfContents } from '@/components/TableOfContents';
-import { BackToTop } from '@/components/BackToTop';
-import { CityMiniMap } from '@/components/CityMiniMap';
-import { getCityContent } from '@/lib/content';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Contours } from '@/components/Contours';
+import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
+import { Photo } from '@/components/Photo';
+import { plateTransition } from '@/components/Plate';
+import { Postcard } from '@/components/Postcard';
+import { TransitionLink } from '@/components/TransitionLink';
+import { countries, getCityBySlug, getCountryBySlug } from '@/data/travel';
+import {
+  airportCode,
+  cityHref,
+  citiesByVisit,
+  countryHref,
+  legOf,
+  nativeLang,
+  photoNotes,
+  plateNumber,
+  reachedFrom,
+} from '@/lib/atlas';
+import { getCityContent } from '@/lib/content';
+import { formatArrival, formatCoords, formatStay, formatVisit } from '@/lib/format';
 
 interface CityPageProps {
   params: Promise<{ country: string; slug: string }>;
 }
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
   return countries.flatMap((country) =>
-    country.cities.map((city) => ({
-      country: country.slug,
-      slug: city.slug,
-    }))
+    country.cities.map((city) => ({ country: country.slug, slug: city.slug }))
   );
 }
 
@@ -33,210 +36,217 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const { country: countrySlug, slug } = await params;
   const city = getCityBySlug(countrySlug, slug);
   if (!city) return { title: 'City Not Found' };
-  const cityContent = await getCityContent(countrySlug, slug);
-  const description = cityContent?.frontmatter.description ?? city.description;
+  const content = await getCityContent(countrySlug, slug);
 
   return {
     title: `${city.name}, ${city.country} — Travelog`,
-    description,
+    description: content?.frontmatter.description ?? city.description,
   };
 }
 
-// Tag emoji mapping for known categories
-const tagEmojis: Record<string, string> = {
-  temples: '🛕',
-  'street-food': '🍜',
-  nightlife: '🌃',
-  beaches: '🏖️',
-  bustling: '⚡',
-  nature: '🌿',
-  mountains: '⛰️',
-  culture: '🎭',
-  history: '🏛️',
-  shopping: '🛍️',
-  architecture: '🏗️',
-  'budget-friendly': '💸',
-  scenic: '🌅',
-  modern: '🏙️',
-  food: '🍽️',
-  adventure: '🧗',
-  spiritual: '🕉️',
-  romantic: '💕',
-  'french-quarter': '🇫🇷',
-  colonial: '🏰',
-  tech: '💻',
-  music: '🎵',
-  art: '🎨',
-  coffee: '☕',
-  backpacking: '🎒',
-  islands: '🏝️',
-  diving: '🤿',
-  surfing: '🏄',
-  hiking: '🥾',
-  gardens: '🌺',
-  'southeast-asia': '🌏',
-};
-
 export default async function CityPage({ params }: CityPageProps) {
   const { country: countrySlug, slug } = await params;
-  const city = getCityBySlug(countrySlug, slug);
   const country = getCountryBySlug(countrySlug);
-  const cityContent = await getCityContent(countrySlug, slug);
+  const city = getCityBySlug(countrySlug, slug);
+  if (!country || !city) notFound();
 
-  if (!city || !country) notFound();
-
-  const relatedCities = country.cities.filter((c) => c.slug !== slug);
-  const description = cityContent?.frontmatter.description ?? city.description;
-  const fm = cityContent?.frontmatter;
-  const lastVisited = new Date(city.visitDate + '-01').toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const { content, frontmatter: fm = {} } = (await getCityContent(countrySlug, slug)) ?? {};
+  const [lat, lng] = formatCoords(city.coordinates);
+  const cover = photoNotes[city.coverImage];
+  const plate = plateNumber(city);
+  const at = citiesByVisit.indexOf(city);
+  const stops = [
+    ['Previous stop', citiesByVisit[at - 1]],
+    ['Next stop', citiesByVisit[at + 1]],
+  ] as const;
+  const ledger = [
+    ['Ideal stay', fm.idealDuration],
+    ['Best season', fm.bestTimeToVisit],
+    ['Weather', fm.weather],
+    ['Language', fm.language],
+    ['Currency', fm.currency],
+    ['Time', fm.timezone],
+    ['Per day', fm.dailyBudget],
+    ['Character', fm.vibe],
+  ].filter(([, value]) => value);
 
   return (
-    <div>
-      {/* Reading Progress Bar */}
-      <ReadingProgress />
-
-      {/* Parallax Hero Banner */}
-      <ParallaxHero imageSrc={city.coverImage} imageAlt={city.name} height="60vh">
-        <Link
-          href={`/country/${countrySlug}`}
-          className="mb-4 inline-flex items-center gap-1 text-sm text-white/80 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to {country.name}
-        </Link>
-        <h1 className="font-heading text-4xl font-bold text-white md:text-5xl lg:text-6xl flex flex-wrap items-baseline gap-3">
-          {city.name}
-          {city.nativeName && city.nativeName !== city.name && (
-            <span className="text-2xl md:text-3xl lg:text-4xl font-normal opacity-80">{city.nativeName}</span>
-          )}
-        </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-4 text-white/80">
-          <div className="flex items-center gap-1">
-            <MapPin className="h-4 w-4" />
-            <span>{city.country}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Calendar className="h-4 w-4" />
-            <span>{lastVisited}</span>
-          </div>
-        </div>
-        {/* Rating & Vibe badges */}
-        {fm && (
-          <RatingBadge
-            rating={fm.rating}
-            vibe={fm.vibe}
-            budgetLevel={fm.budgetLevel}
-            idealDuration={fm.idealDuration}
-          />
-        )}
-      </ParallaxHero>
-
-      {/* Trip Info Bar */}
-      {fm && (
-        <AnimatedSection direction="up" delay={0.1}>
-          <section className="border-b border-base-300 bg-base-200/30">
-            <div className="container mx-auto px-4">
-              <TripInfoBar frontmatter={{ ...fm, lastVisited }} />
-            </div>
-          </section>
-        </AnimatedSection>
-      )}
-
-      {/* Content + TOC Layout */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 gap-10 xl:grid-cols-[240px_1fr]">
-            {/* Table of Contents Sidebar (Left) */}
-            <TableOfContents />
-
-            {/* Main Content */}
-            <div id="main-article-content" className="mx-auto w-full max-w-3xl xl:mx-0 xl:max-w-none">
-              <AnimatedSection direction="fade" delay={0.15}>
-                <p className="mb-8 text-lg leading-relaxed text-base-content/80">{description}</p>
-              </AnimatedSection>
-              <CityContent countrySlug={countrySlug} citySlug={slug} />
-
-              {/* Tags */}
-              {fm?.tags && fm.tags.length > 0 && (
-                <AnimatedSection direction="up" delay={0.05}>
-                  <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-base-300 pt-8">
-                    <span className="text-xs font-medium uppercase tracking-wider text-base-content/40">
-                      Tags
-                    </span>
-                    {fm.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="tag-chip cursor-default rounded-full bg-base-200 px-3 py-1 text-xs text-base-content/70 hover:bg-primary/10 hover:text-primary"
-                      >
-                        {tagEmojis[tag] ? `${tagEmojis[tag]} ` : '#'}
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </AnimatedSection>
+    <article>
+      {/* ===== Title block: the plate on the right ===== */}
+      <header className="far-city-head relative">
+        <Contours seed={at + 37} className="atlas-contours" />
+        <div className="far-wrap">
+          <Link href={countryHref(country)} className="atlas-link atlas-mono">
+            <span aria-hidden="true">←</span> {country.name}
+          </Link>
+          <div className="far-city-head__grid">
+            <div>
+              <p className="atlas-mono text-primary">
+                {plate && `Plate ${plate} · `}
+                {country.name} · stop {String(at + 1).padStart(2, '0')} of {citiesByVisit.length}
+              </p>
+              <h1 className="atlas-display far-city-title mt-5">{city.name}</h1>
+              {city.nativeName && city.nativeName !== city.name && (
+                <p className="far-native" lang={nativeLang(country.slug)}>
+                  {city.nativeName}
+                </p>
               )}
-
-              {/* Mini Map */}
-              <AnimatedSection direction="up" delay={0.1}>
-                <div className="mt-12 border-t border-base-300 pt-8">
-                  <h2 id="location" className="font-heading mb-6 text-2xl font-bold md:text-3xl scroll-mt-32">
-                    Location
-                  </h2>
-                  <CityMiniMap
-                    center={city.coordinates}
-                    cityName={city.name}
-                    currentCitySlug={city.slug}
-                    countrySlug={countrySlug}
-                    allCities={country.cities.map((c) => ({
-                      name: c.name,
-                      slug: c.slug,
-                      coordinates: c.coordinates,
-                      visitDate: c.visitDate,
-                    }))}
-                  />
-                </div>
-              </AnimatedSection>
-
-              {/* Photo Gallery */}
-              <AnimatedSection direction="up">
-                <div className="mt-12 border-t border-base-300 pt-8">
-                  <h2 id="gallery" className="font-heading mb-6 text-2xl font-bold md:text-3xl scroll-mt-32">
-                    Photo Gallery
-                  </h2>
-                  <PhotoGrid images={city.gallery} cityName={city.name} />
-                </div>
-              </AnimatedSection>
+              <p className="atlas-coords mt-7">
+                <span>{lat}</span>
+                <span>{lng}</span>
+              </p>
+              <p className="atlas-lead mt-6 text-base-content/85">
+                {fm.description ?? city.description}
+              </p>
+              {fm.tags && (
+                <p className="atlas-mono mt-6 text-base-content/70">{fm.tags.join(' · ')}</p>
+              )}
             </div>
+            <figure className="atlas-plate far-city-plate">
+              <span className="far-plate__img" style={plateTransition(city)}>
+                <Photo
+                  src={city.coverImage}
+                  alt={`${cover?.title ?? city.name}, ${city.name}`}
+                  sizes="(min-width: 64rem) 40vw, 90vw"
+                  priority
+                />
+              </span>
+              <figcaption className="atlas-mono">
+                <span>
+                  {plate && `Plate ${plate} — `}
+                  {cover?.title ?? city.name}
+                </span>
+                <span>
+                  {lat.replace('° ', '°')} {lng.replace('° ', '°')}
+                </span>
+              </figcaption>
+            </figure>
           </div>
         </div>
+      </header>
+
+      <section className="far-wrap" aria-label="Trip facts">
+        <dl className="atlas-ledger">
+          {ledger.map(([label, value]) => (
+            <div key={label}>
+              <dt className="atlas-mono">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Related Cities */}
-      {relatedCities.length > 0 && (
-        <AnimatedSection direction="up" delay={0.1}>
-          <section className="border-t border-base-300 py-12">
-            <div className="container mx-auto px-4">
-              <h2 className="font-heading mb-8 text-center text-2xl font-bold md:text-3xl">
-                More from{' '}
-                <span className="bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent">
-                  {country.name}
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {relatedCities.map((c, idx) => (
-                  <CityCard key={c.slug} city={c} index={idx} />
-                ))}
-              </div>
-            </div>
+      <div className="far-wrap far-body">
+        {/* ===== Left rail: the locator, and under it every visit ===== */}
+        <aside className="far-rail">
+          <div data-globe-slot className="far-globe-slot" />
+          <p className="atlas-mono far-rail__caption">
+            Fig. 2 — Locator, {lat.split(' ')[0]} {lng.split(' ')[0]}
+          </p>
+          <section className="far-rail__section" aria-label="Visits">
+            <header className="far-rail__head">
+              <h2 className="atlas-display">Visits</h2>
+              <p className="atlas-mono">
+                {city.visits.length} on record{fm.rating && ` · rated ${fm.rating} / 5`}
+              </p>
+            </header>
+            <TimeScale
+              ticks={4}
+              pins={city.visits.map((visit) => ({ month: visit.from.slice(0, 7), weight: 2 }))}
+            />
+            <ol className="far-tickets far-tickets--rail">
+              {city.visits.map((visit, i) => {
+                // The trip this visit belongs to, when the content records one.
+                const leg = legOf(city, visit);
+                const companions = leg?.trip.legs
+                  .filter((_, index) => index !== leg.index)
+                  .map((other) => getCityBySlug(...(other.city.split('/') as [string, string])))
+                  .map((other) => other?.name);
+                return (
+                  <Ticket
+                    key={visit.from}
+                    label={`Visit ${String(i + 1).padStart(2, '0')}`}
+                    from={visit.from}
+                    code={airportCode(city)}
+                  >
+                    <TicketFacts
+                      rows={[
+                        ['Dates', formatStay(visit.from, visit.to)],
+                        [
+                          'Arrived',
+                          leg &&
+                            formatArrival(
+                              leg.trip.legs[leg.index].transport,
+                              reachedFrom(leg.trip, leg.index)
+                            ),
+                        ],
+                        [
+                          'Same trip',
+                          !companions ? (
+                            'Not filed under a trip'
+                          ) : (
+                            <>
+                              {companions.length ? companions.join(' · ') : 'Only this stop'}
+                              {!leg?.trip.confirmed && (
+                                <span className="far-ticket__badge atlas-mono">Unconfirmed</span>
+                              )}
+                            </>
+                          ),
+                        ],
+                      ]}
+                    />
+                  </Ticket>
+                );
+              })}
+            </ol>
           </section>
-        </AnimatedSection>
+        </aside>
+
+        {/* ===== The story: tips are pencilled in beside it ===== */}
+        <div className="far-main">
+          <div className="atlas-prose far-prose">{content}</div>
+        </div>
+      </div>
+
+      {/* ===== Postcards: the gallery, with notes on the back where there is one ===== */}
+      {city.gallery.length > 0 && (
+        <section className="far-wrap far-section" aria-label="Postcards">
+          <header className="far-section__head">
+            <h2 className="atlas-display">Postcards</h2>
+            <p className="atlas-mono">
+              Tipped in between the pages
+              {city.gallery.some((src) => photoNotes[src]) && ' · turn one over'}
+            </p>
+          </header>
+          <div className="far-postcards">
+            {city.gallery.map((src) => (
+              <Postcard
+                key={src}
+                src={src}
+                title={photoNotes[src]?.title ?? city.name}
+                note={photoNotes[src]?.note}
+                place={airportCode(city)}
+                date={formatVisit(city.visitDate)}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Back to Top */}
-      <BackToTop />
-    </div>
+      <nav className="far-wrap far-along" aria-label="Along the route">
+        {stops.map(
+          ([label, stop]) =>
+            stop && (
+              <TransitionLink key={label} href={cityHref(stop)}>
+                <span className="atlas-mono">{label}</span>
+                <span className="atlas-display">{stop.name}</span>
+                <span className="atlas-mono">
+                  {stop.country} · {formatVisit(stop.visitDate)}
+                </span>
+              </TransitionLink>
+            )
+        )}
+      </nav>
+    </article>
   );
 }
