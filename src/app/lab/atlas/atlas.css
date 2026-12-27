@@ -1,0 +1,664 @@
+/* ============================================================
+   Direction 1 — Field Atlas
+   Light: survey paper and blue-black ink. Dark: a night chart.
+   The direction is a scoped DaisyUI palette, so markup keeps using
+   bg-base-100 / text-primary / border-base-content tokens.
+   ============================================================ */
+
+[data-dir='atlas'] {
+  --color-base-100: oklch(0.955 0.022 85); /* survey paper */
+  --color-base-200: oklch(0.925 0.028 82);
+  --color-base-300: oklch(0.86 0.035 80);
+  --color-base-content: oklch(0.24 0.035 258); /* blue-black ink */
+  --color-primary: oklch(0.66 0.165 58); /* amber route */
+  --color-primary-content: oklch(0.2 0.03 60);
+  --color-secondary: oklch(0.47 0.075 205); /* sea ink */
+  --color-secondary-content: oklch(0.97 0.01 85);
+  --color-accent: oklch(0.53 0.17 28); /* vermilion survey mark */
+  --color-accent-content: oklch(0.97 0.01 85);
+  --atlas-grain-blend: multiply;
+  --atlas-grain-opacity: 0.55;
+  --atlas-shadow: oklch(0.24 0.035 258 / 0.6);
+
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-atlas-body), Georgia, serif;
+  font-size: 1.0625rem;
+}
+
+[data-theme='golden-hour-dark'] [data-dir='atlas'] {
+  --color-base-100: oklch(0.185 0.035 258); /* night chart */
+  --color-base-200: oklch(0.225 0.04 258);
+  --color-base-300: oklch(0.31 0.045 258);
+  --color-base-content: oklch(0.9 0.028 85); /* chalk */
+  --color-primary: oklch(0.8 0.15 72); /* lamp-lit amber */
+  --color-primary-content: oklch(0.2 0.03 60);
+  --color-secondary: oklch(0.74 0.075 205);
+  --color-secondary-content: oklch(0.2 0.03 258);
+  --color-accent: oklch(0.72 0.15 32);
+  --color-accent-content: oklch(0.2 0.03 258);
+  --atlas-grain-blend: soft-light;
+  --atlas-grain-opacity: 0.5;
+  --atlas-shadow: oklch(0 0 0 / 0.8);
+}
+
+/* Paper grain + a soft foxing vignette, behind everything. */
+[data-dir='atlas']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      transparent 55%,
+      color-mix(in oklch, var(--color-base-300) 55%, transparent)
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: var(--atlas-grain-blend);
+  opacity: var(--atlas-grain-opacity);
+}
+
+/* ===== Type ===== */
+.atlas-display {
+  font-family: var(--font-atlas-display), 'Iowan Old Style', Georgia, serif;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 40,
+    'WONK' 1;
+  font-weight: 380;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+}
+
+.atlas-display em {
+  font-style: italic;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 100,
+    'WONK' 1;
+  color: var(--color-primary);
+}
+
+.atlas-mono {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.atlas-masthead {
+  border-bottom: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+.atlas-masthead a:hover {
+  color: var(--color-primary);
+}
+
+.atlas-hero-title {
+  font-size: clamp(3.4rem, 7.6vw, 8.75rem);
+}
+
+.atlas-city-title {
+  font-size: clamp(4.5rem, 13vw, 13rem);
+  line-height: 0.82;
+}
+
+.atlas-lead {
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
+  max-width: 34ch;
+}
+
+/* Coordinates as ornament: big, light, tabular. */
+.atlas-coords {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: clamp(1rem, 2.1vw, 1.75rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-coords span + span::before {
+  content: '·';
+  margin: 0 0.6em;
+  color: var(--color-primary);
+}
+
+/* ===== Hero: contours + neatline ===== */
+.atlas-hero {
+  overflow-x: clip;
+}
+
+.atlas-contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  color: var(--color-base-content);
+  opacity: 0.2;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* The globe is the plate: oversized, breaking out of the map frame on the right. */
+.atlas-hero__globe {
+  width: 128%;
+  margin: 2.5rem -14% 0;
+}
+
+@media (min-width: 64rem) {
+  .atlas-hero__text {
+    width: 50%;
+    min-height: calc(min(54vw, 50rem) - 4rem);
+  }
+
+  .atlas-hero__globe {
+    position: absolute;
+    top: -1.5rem;
+    right: max(-7vw, -7rem);
+    width: min(54vw, 50rem);
+    margin: 0;
+  }
+}
+
+/* Map margin: a fine frame with a ruled tick strip top and bottom. */
+.atlas-neatline {
+  position: relative;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  outline: 1px solid color-mix(in oklch, var(--color-base-content) 25%, transparent);
+  outline-offset: 5px;
+}
+
+.atlas-neatline::before,
+.atlas-neatline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 60px);
+  background-size:
+    100% 4px,
+    100% 7px;
+  background-repeat: no-repeat;
+}
+
+.atlas-neatline::before {
+  top: 0;
+}
+
+.atlas-neatline::after {
+  bottom: 0;
+  background-position: bottom;
+}
+
+.atlas-neatline__degrees {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1.6rem;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+  color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+/* ===== Ink globe ===== */
+.ink-sea {
+  fill: color-mix(in oklch, var(--color-secondary) 9%, var(--color-base-100));
+}
+
+.ink-limb {
+  fill: none;
+  stroke: var(--color-base-content);
+  stroke-width: 1.6;
+}
+
+.ink-graticule {
+  fill: none;
+  stroke: var(--color-secondary);
+  stroke-width: 0.5;
+  opacity: 0.4;
+}
+
+.ink-land {
+  fill: var(--color-base-100);
+  stroke: var(--color-base-content);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+
+.ink-land--visited {
+  stroke-width: 1.3;
+}
+
+.ink-hatch-paper {
+  fill: color-mix(in oklab, var(--color-primary) 18%, var(--color-base-100));
+}
+
+.ink-hatch {
+  stroke: var(--color-base-content);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.ink-route {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: atlas-draw 1.1s ease-out forwards;
+}
+
+.ink-stop {
+  fill: var(--color-primary);
+  stroke: var(--color-base-100);
+  stroke-width: 1;
+}
+
+.ink-key circle {
+  fill: var(--color-base-100);
+  stroke: var(--color-base-content);
+  stroke-width: 1;
+}
+
+.ink-key text,
+.ink-bezel text,
+.ink-mark text {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  fill: var(--color-base-content);
+  text-anchor: middle;
+}
+
+.ink-key text {
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.ink-bezel line {
+  stroke: var(--color-base-content);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+
+.ink-bezel text {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  dominant-baseline: middle;
+  opacity: 0.7;
+}
+
+.ink-mark circle,
+.ink-mark path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.6;
+}
+
+.ink-mark__ring {
+  stroke-dasharray: 3 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atlas-spin 40s linear infinite;
+}
+
+.ink-mark text {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-anchor: start;
+  fill: var(--color-accent);
+}
+
+@keyframes atlas-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes atlas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-route {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .ink-mark__ring {
+    animation: none;
+  }
+}
+
+/* ===== Plates: photographs tipped into the page ===== */
+.atlas-plate {
+  display: block;
+  padding: clamp(0.6rem, 1.2vw, 1rem);
+  background: color-mix(in oklch, var(--color-base-100) 70%, white);
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 35%, transparent);
+  box-shadow: 0 24px 50px -28px var(--atlas-shadow);
+}
+
+[data-theme='golden-hour-dark'] .atlas-plate {
+  background: var(--color-base-200);
+}
+
+.atlas-plate img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  outline: 1px solid color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  outline-offset: -1px;
+}
+
+.atlas-plate figcaption,
+.atlas-plate__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.7rem;
+  color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+}
+
+a.atlas-plate {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.atlas-plate:hover {
+  transform: rotate(-0.6deg) translateY(-4px);
+}
+
+.atlas-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  border-bottom: 1px solid var(--color-primary);
+  padding-bottom: 0.15em;
+}
+
+.atlas-link:hover {
+  color: var(--color-primary);
+}
+
+/* ===== Gazetteer: the index at the back of the atlas ===== */
+.atlas-gazetteer {
+  columns: 22rem;
+  column-gap: clamp(2rem, 4vw, 4.5rem);
+  column-rule: 1px solid color-mix(in oklch, var(--color-base-content) 22%, transparent);
+}
+
+.atlas-entry {
+  break-inside: avoid;
+  padding-bottom: 2.25rem;
+}
+
+.atlas-entry h3 {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.atlas-entry li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.22rem 0;
+}
+
+/* Dot leaders between the place name and its coordinates. */
+.atlas-entry li::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  transform: translateY(-0.25em);
+}
+
+.atlas-entry li > :last-child {
+  order: 2;
+  color: color-mix(in oklch, var(--color-base-content) 65%, transparent);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .atlas-entry li .atlas-mono {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+.atlas-entry li a {
+  color: var(--color-primary);
+  font-style: italic;
+}
+
+.atlas-entry li a:hover {
+  text-decoration: underline;
+}
+
+.atlas-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.35rem 1.25rem;
+}
+
+.atlas-key li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.atlas-key b {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+/* ===== City page ===== */
+.atlas-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border-top: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+.atlas-ledger > div {
+  padding: 0.9rem 1rem 1rem 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 15%, transparent);
+}
+
+.atlas-ledger dt {
+  color: color-mix(in oklch, var(--color-base-content) 60%, transparent);
+}
+
+.atlas-ledger dd {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-variation-settings:
+    'opsz' 36,
+    'SOFT' 50;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin-top: 0.2rem;
+}
+
+/* MDX body: one measured column, tips set out in the margin on wide screens. */
+.atlas-prose {
+  counter-reset: section;
+  max-width: 39rem;
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.atlas-prose > p {
+  margin-bottom: 1.2em;
+}
+
+.atlas-prose > h2 {
+  counter-increment: section;
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-variation-settings:
+    'opsz' 96,
+    'SOFT' 40,
+    'WONK' 1;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 3.2rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 40%, transparent);
+}
+
+.atlas-prose > h2::before {
+  content: '§ ' counter(section, decimal-leading-zero);
+  display: block;
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  margin-bottom: 0.6rem;
+}
+
+/* Drop cap on the opening paragraph. */
+.atlas-prose > blockquote + p::first-letter {
+  float: left;
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 100,
+    'WONK' 1;
+  font-size: 5.2em;
+  line-height: 0.74;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--color-primary);
+}
+
+.atlas-prose blockquote {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-variation-settings:
+    'opsz' 72,
+    'SOFT' 100,
+    'WONK' 1;
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  margin: 0 0 2rem;
+  padding-left: 1.2rem;
+  border-left: 2px solid var(--color-primary);
+}
+
+.atlas-prose strong {
+  font-weight: 600;
+}
+
+.atlas-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.atlas-prose th {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid currentColor;
+}
+
+.atlas-prose td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 40%, transparent);
+  vertical-align: top;
+}
+
+.atlas-prose td:last-child,
+.atlas-prose th:last-child {
+  text-align: right;
+  padding-right: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-prose .lab-block {
+  margin: 2rem 0;
+  padding: 1.1rem 0 1.2rem;
+  border-top: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.atlas-prose .lab-block__title {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 0.7rem;
+}
+
+.atlas-prose .lab-block ul {
+  list-style: none;
+  padding: 0;
+}
+
+.atlas-prose .lab-block li {
+  padding: 0.45rem 0 0.45rem 1.6rem;
+  position: relative;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 30%, transparent);
+}
+
+.atlas-prose .lab-block li:last-child {
+  border-bottom: 0;
+}
+
+/* Survey triangle as the bullet. */
+.atlas-prose .lab-block li::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.95rem;
+  width: 0.6rem;
+  height: 0.55rem;
+  background: var(--color-accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Tips: margin notes. Inline on small screens, hung in the right margin from xl. */
+.atlas-prose .lab-block--tip {
+  border: 0;
+  border-left: 2px solid var(--color-accent);
+  padding: 0.1rem 0 0.1rem 1rem;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: color-mix(in oklch, var(--color-base-content) 82%, transparent);
+}
+
+.atlas-prose .lab-block--tip .lab-block__title {
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+@media (min-width: 80rem) {
+  .atlas-prose .lab-block--tip {
+    float: right;
+    clear: right;
+    width: 15.5rem;
+    margin: 0.3rem -19rem 1.5rem 0;
+  }
+}

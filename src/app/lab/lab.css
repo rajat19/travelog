@@ -1,0 +1,56 @@
+/* Shared prototype plumbing for /lab/* (issue #14). Plain CSS, no Tailwind directives. */
+
+/* The directions bring their own masthead: hide the site chrome without touching the root layout. */
+body:has([data-lab]) > div > header,
+body:has([data-lab]) > div > footer {
+  display: none;
+}
+
+/* Note: globals.css sets font-family/line-height on bare h1-h6, unlayered, which beats
+   Tailwind utilities. Direction headings therefore get their type from classes
+   (.atlas-display, .gh-title, .pp-title ...), never from utilities. */
+
+/* ===== Card -> hero shared element (View Transitions API) ===== */
+::view-transition-group(lab-hero) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(lab-hero),
+::view-transition-new(lab-hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+/* ===== MDX blocks: structure only, each direction styles them ===== */
+.lab-block__title {
+  margin: 0;
+}
+
+.lab-block__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== Reduced motion: no transitions, no ambient animation ===== */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  [data-lab] *,
+  [data-lab] *::before,
+  [data-lab] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

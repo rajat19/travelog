@@ -1,0 +1,849 @@
+/* ============================================================
+   Direction 2 — Golden Hour, literally
+   There is no fixed palette here. SunProvider writes every DaisyUI
+   colour token (plus --sky-*, --orb*, --stars) from the hour of day,
+   so "light" is noon and "dark" is night, with dawn, golden hour and
+   blue hour designed in between. Markup uses the tokens as usual.
+   ============================================================ */
+
+[data-dir='golden'] {
+  --gh-display: var(--font-gh-display), var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* ===== Masthead (floats over the sky / hero) ===== */
+.gh-masthead {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 5vw;
+}
+
+.gh-wordmark {
+  font-family: var(--gh-display);
+  font-weight: 800;
+  font-stretch: 85%;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.gh-masthead nav {
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.gh-masthead nav a {
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  background: color-mix(in oklch, var(--color-base-100) 45%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gh-masthead nav a:hover {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+/* ===== Type ===== */
+.gh-title {
+  font-family: var(--gh-display);
+  font-weight: 800;
+  font-stretch: 84%;
+  font-size: clamp(4.2rem, 13.5vw, 14rem);
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+}
+
+.gh-h2 {
+  font-family: var(--gh-display);
+  font-weight: 750;
+  font-stretch: 82%;
+  font-size: clamp(2.5rem, 6.4vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.gh-lead {
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  line-height: 1.45;
+  max-width: 36ch;
+}
+
+.gh-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.gh-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in oklch, var(--color-base-100) 55%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.gh-readout__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: gh-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gh-pulse {
+  50% {
+    transform: scale(1.7);
+    opacity: 0.4;
+  }
+}
+
+/* ===== The sky ===== */
+.gh-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(calc(100svh - 2.5rem), 62rem);
+  padding: 7rem 5vw clamp(10rem, 24vh, 15rem);
+}
+
+.gh-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 50%, var(--sky-3) 80%);
+}
+
+.gh-stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  opacity: var(--stars);
+  animation: gh-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes gh-twinkle {
+  to {
+    opacity: calc(var(--stars) * 0.55);
+  }
+}
+
+/* Sun by day, moon by night: it rides an arc set by --orb-x / --orb-y and fades at the
+   horizon. On small screens the arc sits in the top half, above the copy; on wide screens
+   it keeps to the right of it. */
+.gh-orb {
+  --glow: calc(1 - var(--moon) * 0.7);
+  position: absolute;
+  left: calc(10% + var(--orb-x) * 80%);
+  bottom: calc(50% + var(--orb-y) * 36%);
+  width: clamp(4.5rem, 8vw, 8.5rem);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: var(--orb);
+  opacity: clamp(0, calc(var(--orb-y) * 8), 1);
+  box-shadow:
+    0 0 calc(4rem * var(--glow)) calc(1rem * var(--glow))
+      color-mix(in oklch, var(--orb) 65%, transparent),
+    0 0 calc(16rem * var(--glow)) calc(7rem * var(--glow))
+      color-mix(in oklch, var(--orb) 38%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .gh-orb {
+    left: calc(44% + var(--orb-x) * 50%);
+    bottom: calc(15% + var(--orb-y) * 60%);
+  }
+}
+
+.gh-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 36%;
+}
+
+.gh-hills path:nth-child(1) {
+  fill: color-mix(in oklch, var(--color-secondary) 24%, var(--sky-3));
+}
+
+.gh-hills path:nth-child(2) {
+  fill: color-mix(in oklch, var(--color-secondary) 14%, var(--color-base-200));
+}
+
+.gh-hills path:nth-child(3) {
+  fill: var(--color-base-100);
+}
+
+/* ===== Sections ===== */
+.gh-section {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 7rem) 5vw;
+}
+
+/* ===== Featured card: grows into the city page ===== */
+.gh-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: clamp(1.5rem, 3vw, 2.75rem);
+  background: var(--color-base-200);
+  box-shadow: 0 2.5rem 6rem -3rem color-mix(in oklch, var(--photo-1) 80%, transparent);
+}
+
+.gh-feature__photo {
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+.gh-feature__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gh-feature:hover .gh-feature__photo img {
+  scale: 1.05;
+}
+
+.gh-feature__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 4vw, 4rem);
+}
+
+.gh-feature .gh-title {
+  font-size: clamp(3.6rem, 9vw, 9rem);
+  color: var(--color-primary);
+}
+
+.gh-cta {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 99px;
+  font-weight: 700;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+@media (min-width: 56rem) {
+  .gh-feature {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .gh-feature__photo {
+    aspect-ratio: auto;
+    min-height: 30rem;
+  }
+}
+
+/* ===== "Right now, elsewhere": each place wears its own sky ===== */
+.gh-skies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.gh-sky-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  color: var(--color-base-content);
+  background: linear-gradient(to bottom, var(--sky-1), var(--sky-2) 55%, var(--sky-3));
+}
+
+.gh-sky-tile__orb {
+  --glow: calc(1 - var(--moon) * 0.7);
+  position: absolute;
+  left: calc(12% + var(--orb-x) * 76%);
+  bottom: calc(42% + var(--orb-y) * 42%);
+  width: 1.5rem;
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow: 0 0 calc(2.5rem * var(--glow)) calc(0.6rem * var(--glow))
+    color-mix(in oklch, var(--orb) 60%, transparent);
+}
+
+.gh-sky-tile__stars {
+  position: absolute;
+  top: 12%;
+  left: 14%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: white;
+  opacity: var(--stars);
+  box-shadow:
+    2.4rem 1.1rem 0 0 white,
+    5.2rem 0.2rem 0 -0.5px white,
+    6.4rem 2.6rem 0 0 white,
+    1.1rem 3.4rem 0 -0.5px white,
+    3.9rem 4.4rem 0 0 white,
+    7.1rem 5.2rem 0 -0.5px white,
+    0.4rem 6rem 0 0 white;
+}
+
+.gh-sky-tile__time {
+  font-family: var(--gh-display);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-sky-tile__name {
+  margin-top: 0.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gh-sky-tile__phase {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+/* ===== Scrubber: preview every phase ===== */
+.gh-scrubber {
+  position: fixed;
+  left: 50%;
+  bottom: 0.75rem;
+  z-index: 40;
+  width: min(32rem, calc(100vw - 1.5rem));
+  translate: -50% 0;
+  padding: 0.7rem 0.9rem 0.6rem;
+  border-radius: 1.4rem;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 14%, transparent);
+  background: color-mix(in oklch, var(--color-base-100) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 1.2rem 3rem -1rem color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  font-size: 0.8rem;
+}
+
+.gh-scrubber__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gh-scrubber__time {
+  font-family: var(--gh-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-scrubber__phase {
+  flex: 1;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.gh-scrubber button {
+  padding: 0.25rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.gh-scrubber button:hover,
+.gh-scrubber button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.gh-scrubber__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 25%, transparent);
+}
+
+.gh-scrubber__live span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.gh-scrubber__presets {
+  justify-content: space-between;
+  gap: 0.15rem;
+}
+
+.gh-scrubber__presets button {
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .gh-scrubber__presets button {
+    padding-inline: 0.4rem;
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+}
+
+.gh-scrubber input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.7rem;
+  margin: 0.65rem 0 0.5rem;
+  border-radius: 99px;
+  cursor: grab;
+  /* The whole day at a glance: night, first light, dawn, day, golden, sunset, blue, night. */
+  background: linear-gradient(
+    90deg,
+    oklch(0.2 0.05 268) 0% 19%,
+    oklch(0.45 0.12 320) 23.5%,
+    oklch(0.84 0.09 350) 27.5%,
+    oklch(0.78 0.1 238) 37.5% 64.5%,
+    oklch(0.87 0.13 82) 73.5%,
+    oklch(0.7 0.17 20) 77.5%,
+    oklch(0.36 0.11 262) 81%,
+    oklch(0.2 0.05 268) 87.5% 100%
+  );
+}
+
+.gh-scrubber input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--color-base-100);
+  background: var(--orb);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-base-content) 35%, transparent),
+    0 0 1rem var(--orb);
+}
+
+.gh-scrubber input[type='range']::-moz-range-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 3px solid var(--color-base-100);
+  background: var(--orb);
+}
+
+.gh-scrubber input[type='range']:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.gh-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 2.5rem 5vw 9rem;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+/* ============================================================
+   City page: the cover photo sets the hue, the sun sets the light.
+   --photo-* come from build-time extraction (palette.ts).
+   ============================================================ */
+.gh-tinted {
+  --color-primary: oklch(from var(--photo-1) var(--tint-l) calc(c + 0.02) h);
+  --color-primary-content: var(--tint-content);
+  --color-secondary: oklch(from var(--photo-2) var(--tint-l) c h);
+  --color-secondary-content: var(--tint-content);
+  --color-accent: oklch(from var(--photo-3) var(--tint-l) c h);
+  --color-accent-content: var(--tint-content);
+  --color-base-100: color-mix(in oklab, var(--photo-1) 10%, var(--sun-b1));
+  --color-base-200: color-mix(in oklab, var(--photo-1) 22%, var(--sun-b2));
+  --color-base-300: color-mix(in oklab, var(--photo-1) 32%, var(--sun-b3));
+}
+
+.gh-city-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6.5rem 5vw 5rem; /* room for the arch's shadow to fade inside the clip */
+}
+
+/* The photo, blown up and blurred, spills its light across the top of the page. */
+.gh-ambient {
+  position: absolute;
+  inset: -20% -10% 0;
+  z-index: -1;
+  background: var(--photo-url) center / cover;
+  filter: blur(90px) saturate(1.5);
+  opacity: 0.6;
+  transition: opacity 0.6s;
+}
+
+/* ...and melts into the page colour before the hero ends (a mask on a blurred layer leaves
+   a hard edge where the blur spills past the box, so the fade is a plain overlay). */
+.gh-city-hero::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, var(--color-base-100) 85%);
+}
+
+.gh-city-hero__grid {
+  display: grid;
+  align-items: end;
+  gap: 2.5rem;
+  max-width: 92rem;
+  margin: 0 auto;
+}
+
+.gh-city-hero .gh-title {
+  font-size: clamp(4.8rem, 16vw, 16rem);
+  margin-left: -0.04em;
+}
+
+/* Arched window. It carries the view-transition-name, so the card's rounded photo
+   morphs into this shape. */
+.gh-arch {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  width: min(100%, 30rem);
+  justify-self: center;
+  border-radius: 50vw 50vw 1.75rem 1.75rem;
+  box-shadow: 0 2rem 5rem -1.5rem color-mix(in oklch, var(--photo-1) 85%, transparent);
+}
+
+.gh-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 60rem) {
+  .gh-city-hero__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+
+  .gh-arch {
+    justify-self: end;
+  }
+}
+
+.gh-back {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.gh-back:hover {
+  color: var(--color-primary);
+}
+
+/* Photo picker / gallery */
+.gh-windows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  align-items: end;
+}
+
+.gh-window {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 3 / 4;
+  border-radius: 1.5rem;
+  outline: 0 solid var(--color-primary);
+  outline-offset: 4px;
+  transition:
+    outline-width 0.25s,
+    border-radius 0.5s;
+}
+
+.gh-window:nth-child(1) {
+  border-radius: 50vw 50vw 1.5rem 1.5rem;
+}
+
+.gh-window:nth-child(2) {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.gh-window[aria-pressed='true'] {
+  outline-width: 4px;
+}
+
+.gh-window:focus-visible {
+  outline-width: 4px;
+  outline-style: dashed;
+}
+
+.gh-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s;
+}
+
+.gh-window:hover img {
+  scale: 1.06;
+}
+
+.gh-window span {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  translate: -50% 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: color-mix(in oklch, var(--color-base-100) 80%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.gh-swatches {
+  display: grid;
+  grid-template-columns: 3fr 2fr 2fr 1fr 1fr;
+  height: 4.5rem;
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
+
+.gh-swatches li {
+  display: flex;
+  align-items: flex-end;
+  padding: 0.5rem 0.7rem;
+  transition: background-color 0.6s;
+}
+
+.gh-swatches span {
+  font-family: ui-monospace, monospace;
+  font-size: 0.65rem;
+  color: white;
+  text-shadow: 0 0 3px oklch(0 0 0 / 0.9);
+}
+
+.gh-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (min-width: 40rem) {
+  .gh-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .gh-facts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.gh-facts > div {
+  padding: 1rem 1.2rem;
+  border-radius: 1.25rem;
+  background: var(--color-base-200);
+}
+
+.gh-facts dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.gh-facts dd {
+  margin-top: 0.2rem;
+  font-family: var(--gh-display);
+  font-weight: 650;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* MDX body */
+.gh-prose {
+  max-width: 44rem;
+  font-size: 1.15rem;
+  line-height: 1.75;
+}
+
+.gh-prose > p {
+  margin-bottom: 1.3em;
+}
+
+.gh-prose > h2 {
+  font-family: var(--gh-display);
+  font-weight: 750;
+  font-stretch: 82%;
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 3.5rem 0 1.2rem;
+}
+
+/* A small sun rises before every heading. */
+.gh-prose > h2::before {
+  content: '';
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 1.5rem 0.2rem color-mix(in oklch, var(--color-primary) 60%, transparent);
+}
+
+.gh-prose blockquote {
+  font-family: var(--gh-display);
+  font-weight: 650;
+  font-stretch: 85%;
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-primary);
+  margin: 0 0 2rem;
+}
+
+.gh-prose .lab-block {
+  margin: 2rem 0;
+  padding: 1.5rem 1.6rem;
+  border-radius: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  background: var(--color-base-200);
+}
+
+.gh-prose .lab-block__title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 0.7rem;
+}
+
+.gh-prose .lab-block ul {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.gh-prose .lab-block--highlight {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.gh-prose .lab-block--highlight .lab-block__title {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.gh-prose .lab-block--tip {
+  background: color-mix(in oklch, var(--color-accent) 16%, var(--color-base-100));
+  border-left: 0.4rem solid var(--color-accent);
+}
+
+.gh-prose .lab-block--tip .lab-block__title {
+  color: var(--color-accent);
+}
+
+.gh-prose .lab-block--itinerary {
+  background: color-mix(in oklch, var(--color-secondary) 14%, var(--color-base-100));
+}
+
+.gh-prose .lab-block--itinerary .lab-block__title {
+  color: var(--color-secondary);
+}
+
+.gh-prose .lab-block--itinerary li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.gh-prose .lab-block--itinerary li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+
+.gh-prose .lab-block--itinerary li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.35rem - 1px);
+  top: 1.4em;
+  bottom: -1.1rem;
+  width: 2px;
+  background: color-mix(in oklch, var(--color-secondary) 40%, transparent);
+}
+
+.gh-prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gh-prose th {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+  opacity: 0.6;
+  padding: 0 0.75rem 0.5rem 0;
+}
+
+.gh-prose td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 12%, transparent);
+  vertical-align: top;
+}
+
+.gh-prose td:last-child,
+.gh-prose th:last-child {
+  text-align: right;
+  padding-right: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
