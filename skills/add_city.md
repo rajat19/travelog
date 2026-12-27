@@ -126,8 +126,8 @@ tags:
 - `visits` has one `{ from, to }` per visit. Dates are **quoted** `"YYYY-MM"` or
   `"YYYY-MM-DD"`; use the same value for both when only the month is known. A
   repeat visit is a second entry, not an edit of the first
-- The dates shown on the site (plate captions, gazetteer, the visit tickets and
-  time scale on the city page) come from `visits`; plates and the gazetteer show
+- The dates shown on the site (place cards, gazetteer, the visit tickets and
+  time scale on the city page) come from `visits`; place cards and the gazetteer show
   the start of the latest visit. Do **not** add `lastVisited`, `visitDate` or
   `travelMonth`; the build rejects them
 - `gallery` lists 2–3 image paths (local or remote Wikimedia URLs)
@@ -223,13 +223,11 @@ After all files are created:
 
 1. **Run `npm run dev`** (it regenerates the data on start; if the dev server
    was already running, run `npm run content` so it picks up the new file) and check:
-   - The city appears on the home page globe as a place at the correct coordinates,
-     in the gazetteer, and as a ticket in the Journey strip
-   - The country sheet (`/country/<country-slug>/`) shows the city under Places:
-     as a plate when its cover is a local photo (in `src/data/photos.json`), as a
-     row in the ruled list when the cover is a remote URL
+   - The city appears on the home page: on the globe at the correct coordinates,
+     as a print under Places, in the gazetteer, and as a ticket in the Journey strip
+   - The country sheet (`/country/<country-slug>/`) shows the city as a card under Places
    - The city page (`/city/<country-slug>/<city-slug>/`) loads with:
-     - The cover as a plate in the title block
+     - The cover photo in the title block
      - The facts ledger filled from the display frontmatter
      - The locator globe and one ticket per visit in the left rail
      - Full MDX content: tips as handwritten margin notes, other callouts as ruled blocks

@@ -14,10 +14,10 @@ paper, contour lines, an ink globe, coordinates as ornament. The site features:
 
 - One live **ink globe** (Canvas 2D, no WebGL) that persists across pages: whole
   on the home page, a lens on country and city pages
-- A **home page** laid out as an atlas: plates, entry stamps on a passport
+- A **home page** laid out as an atlas: every place as a small print, entry stamps on a passport
   spread, the journey on a time scale with boarding-pass tickets, a gazetteer
 - Per-**country** sheets: entry stamp, facts ledger, trips rail, places, essay
-- Per-**city** pages: plate, facts ledger, visits rail, the story with
+- Per-**city** pages: cover photo, facts ledger, visits rail, the story with
   handwritten margin notes, flip postcards
 - Light ("survey paper") and dark ("night chart") themes powered by DaisyUI v5
 - Fuzzy **search** across all destinations (fuse.js)
@@ -57,7 +57,7 @@ travelog/
 ├── src/
 │   ├── app/                       # Next.js App Router pages
 │   │   ├── layout.tsx             # Root layout (fonts, ThemeProvider, Masthead, GlobeDock, footer)
-│   │   ├── page.tsx               # Home (hero globe, plates, entries, journey, gazetteer)
+│   │   ├── page.tsx               # Home (hero globe, places, entries, journey, gazetteer)
 │   │   ├── globals.css            # Tailwind imports, the two DaisyUI themes, base rules
 │   │   ├── atlas.css              # The Field Atlas look: .atlas-* and .far-* classes
 │   │   ├── country/[slug]/page.tsx
@@ -74,7 +74,7 @@ travelog/
 │   │   └── travel.generated.json  # Gitignored, written by scripts/content.mjs
 │   └── lib/
 │       ├── assets.ts              # withBasePath() for GitHub Pages prefix
-│       ├── atlas.ts               # Plates, the journey (trips + loose visits), airport codes, photo notes
+│       ├── atlas.ts               # Links, the journey (trips + loose visits), airport codes, photo notes
 │       ├── content.tsx            # MDX loading via next-mdx-remote/rsc
 │       ├── format.ts              # Date / coordinate / stay formatters (+ format.check.mjs)
 │       └── geo.ts                 # Sphere maths for the globe (+ geo.check.mjs)
@@ -97,9 +97,9 @@ travelog/
 | `SearchBar`          | Client         | Fuse.js fuzzy search across countries and cities, opens under the masthead |
 | `GlobeDock`          | Client         | Mounted once in the root layout; moves the one globe into the page's `[data-globe-slot]` and picks the view from the route |
 | `LiveGlobe`          | Client         | The Canvas 2D ink globe: flies between views, unrolls to a flat map, replays the journey, shades the night side |
-| `TransitionLink`     | Client         | `next/link` wrapped in `document.startViewTransition` (plate → city plate morph) |
+| `TransitionLink`     | Client         | `next/link` wrapped in `document.startViewTransition` (place card photo → city page photo morph) |
 | `Contours`           | Server         | SVG contour lines behind page headers              |
-| `Plate`              | Server         | A city's cover photo as a captioned, numbered plate that links to its page |
+| `PlaceCard`          | Server         | A city's cover photo in a print frame, linking to its page; `compact` on the home grid |
 | `Stamp`              | Server         | SVG rubber entry stamp (round, rect, oval, hex)    |
 | `TimeScale`, `Ticket`, `TicketFacts` | Server | `Journey.tsx`: the ruled time scale and boarding-pass tickets for trips and visits |
 | `Postcard`           | Client         | Gallery photo; turns over to a handwritten note when it has one |
@@ -266,7 +266,7 @@ keys (`region`, `capital`, `bestMonths`, `visaInfo`, `totalDays`, `vibe`). The
 sheet's "Trips on record" counts the trip files that pass through the country;
 `tripsCount`, `rating` and `tags` in country frontmatter are not displayed.
 
-Every date on the site (plates, tickets, stamps, gazetteer) comes from `visits`
+Every date on the site (place cards, tickets, stamps, gazetteer) comes from `visits`
 and trip legs. A repeat visit is a second `visits` entry.
 
 MDX is loaded at build time via `next-mdx-remote/rsc` (in `src/lib/content.tsx`),
@@ -389,7 +389,7 @@ shade) are set on `.far-root` in `atlas.css`, with a
 ### Styling Conventions
 
 - The look lives in `src/app/atlas.css` as plain classes: `.atlas-*` for type,
-  map frame, ledger, gazetteer, prose and plate; `.far-*` for page layout, the
+  map frame, ledger, gazetteer, prose and the photo frame (`.atlas-plate`); `.far-*` for page layout, the
   globe dock, stamps, tickets and postcards. Reuse them before adding new ones.
 - Use DaisyUI **color tokens** (`text-base-content`, `bg-base-100`,
   `text-primary`, `var(--color-accent)`, etc.) — never hardcode colors in

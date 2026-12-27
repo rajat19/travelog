@@ -1,23 +1,21 @@
 import Link from 'next/link';
 import { Contours } from '@/components/Contours';
 import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
-import { Plate } from '@/components/Plate';
+import { PlaceCard } from '@/components/PlaceCard';
 import { Stamp, type StampShape } from '@/components/Stamp';
 import { TransitionLink } from '@/components/TransitionLink';
-import { countries, getAllCities, getTravelStats } from '@/data/travel';
+import { countries, getTravelStats } from '@/data/travel';
 import {
   airportCode,
+  citiesByVisit,
   cityHref,
   cityId,
   countryHref,
   entryLabel,
   entryPin,
   firstArrival,
-  homePlates,
   journey,
   nativeLang,
-  plateNumber,
-  plates,
 } from '@/lib/atlas';
 import { formatCoords, formatStay, formatVisit } from '@/lib/format';
 
@@ -29,7 +27,7 @@ export default function Home() {
   const stats = getTravelStats();
   // A country file with no city yet has no arrival to stamp.
   const stamped = countries.filter((country) => country.cities.length > 0);
-  const elsewhere = getAllCities().filter((city) => !homePlates.includes(city));
+  const newestFirst = [...citiesByVisit].reverse();
   const firstYear = journey[0].stops[0].from.slice(0, 4);
   const lastYear = journey[journey.length - 1].stops[0].from.slice(0, 4);
   const tripCount = journey.filter((entry) => entry.trip).length;
@@ -63,8 +61,8 @@ export default function Home() {
                   the station, down the last street. This is the record, drawn in ink and corrected
                   against the photographs.
                 </p>
-                <a href="#plates" className="atlas-link atlas-mono mt-8 self-start">
-                  Turn to the plates <span aria-hidden="true">↓</span>
+                <a href="#places" className="atlas-link atlas-mono mt-8 self-start">
+                  Turn to the places <span aria-hidden="true">↓</span>
                 </a>
               </div>
               {/* The layout's one globe is moved in here (see GlobeDock): inside the frame. */}
@@ -74,32 +72,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== Plates: a few cities, staggered like prints laid on a table ===== */}
-      <section id="plates" className="far-wrap far-section">
+      {/* ===== Places: every place as a small print, latest visit first ===== */}
+      <section id="places" className="far-wrap far-section">
         <header className="far-section__head">
-          <h2 className="atlas-display">Plates</h2>
-          <p className="atlas-mono">
-            {homePlates.length} of {plates.length} plates · the rest are on their country sheets
-          </p>
+          <h2 className="atlas-display">Places</h2>
+          <p className="atlas-mono">{stats.cities} places · latest visit first</p>
         </header>
         <div className="far-plates">
-          {homePlates.map((city, i) => (
-            <Plate
+          {newestFirst.map((city) => (
+            <PlaceCard
               key={cityId(city)}
               city={city}
-              priority={i === 0}
-              sizes={i === 0 ? '(min-width: 64rem) 40vw, 90vw' : '(min-width: 64rem) 28vw, 90vw'}
+              compact
+              sizes="(min-width: 80rem) 18vw, (min-width: 64rem) 23vw, (min-width: 40rem) 30vw, 45vw"
             />
           ))}
         </div>
-        <p className="far-waiting">
-          <span className="atlas-mono">Elsewhere in the atlas</span>
-          {elsewhere.map((city) => (
-            <Link key={cityId(city)} href={cityHref(city)}>
-              {city.name}
-            </Link>
-          ))}
-        </p>
       </section>
 
       {/* ===== Entries: one stamp per country, on an open passport spread ===== */}
@@ -200,10 +188,7 @@ export default function Home() {
               <ul className="mt-3">
                 {country.cities.map((city) => (
                   <li key={city.slug}>
-                    <TransitionLink href={cityHref(city)}>
-                      {city.name}
-                      {plateNumber(city) && `, Pl. ${plateNumber(city)}`}
-                    </TransitionLink>
+                    <TransitionLink href={cityHref(city)}>{city.name}</TransitionLink>
                     <span className="atlas-mono">
                       {formatCoords(city.coordinates, 2).join(' ')} · {formatVisit(city.visitDate)}
                     </span>

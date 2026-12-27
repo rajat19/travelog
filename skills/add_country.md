@@ -224,7 +224,7 @@ After the country and at least one city are created:
      - The title with its first-entry stamp
      - The facts ledger (capital, best months, entry, days in country, character)
      - The globe lens and the trips rail on the left
-     - Places: plates and the ruled list of cities
+     - Places: a photo card for every city
      - Full MDX content with styled custom components
    - No hydration errors in the browser console
 

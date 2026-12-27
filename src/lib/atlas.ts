@@ -1,4 +1,3 @@
-import { photos } from '@/components/Photo';
 import {
   getAllCities,
   getCityBySlug,
@@ -9,7 +8,6 @@ import {
   type TripLeg,
   type Visit,
 } from '@/data/travel';
-import { roman } from './format';
 
 export const cityId = (city: City) => `${city.countrySlug}/${city.slug}`;
 export const cityHref = (city: City) => `/city/${cityId(city)}`;
@@ -20,7 +18,7 @@ export const nativeLang = (countrySlug: string) => (countrySlug === 'thailand' ?
 
 const allCities = getAllCities();
 
-/** Every city in the order it was visited (ties keep data order). */
+/** Every city in the order it was last visited (ties keep data order). */
 export const citiesByVisit = [...allCities].sort((a, b) => a.visitDate.localeCompare(b.visitDate));
 
 /** First arrival in a country: the earliest visit to any of its cities, as "YYYY-MM". */
@@ -28,33 +26,6 @@ export const firstArrival = (country: Country): string | undefined =>
   country.cities
     .map((city) => city.visits[0].from.slice(0, 7))
     .sort((a, b) => a.localeCompare(b))[0];
-
-// ===== Plates =====
-
-/** The plates laid out on the home page, in plate order. */
-const HOME_PLATES: [country: string, city: string][] = [
-  ['thailand', 'bangkok'],
-  ['vietnam', 'hanoi'],
-  ['singapore', 'singapore'],
-];
-
-export const homePlates = HOME_PLATES.map(([country, city]) => getCityBySlug(country, city)!);
-
-/**
- * Every city with a plate: the home plates first, then the rest in gazetteer order. A city has
- * a plate when its cover is one of the site's own photos (in the photo manifest); a remote
- * placeholder cover does not count.
- */
-export const plates = [
-  ...homePlates,
-  ...allCities.filter((city) => city.coverImage in photos && !homePlates.includes(city)),
-];
-
-export const hasPlate = (city: City) => plates.includes(city);
-
-/** "I", "II", ... or null for a city without a plate. */
-export const plateNumber = (city: City) =>
-  hasPlate(city) ? roman(plates.indexOf(city) + 1) : null;
 
 // ===== The journey: recorded trips, plus the visits not filed under one =====
 

@@ -812,10 +812,31 @@ a.atlas-plate:hover {
   }
 }
 
-/* ===== Plates for several cities ===== */
+/* ===== Place cards: a photo in a print frame, the name under it ===== */
+/* Home: every place as a small print, as many across as the screen allows. */
 .far-plates {
   display: grid;
-  gap: 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .far-plates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .far-plates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .far-plates {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .far-plate__img {
@@ -843,40 +864,33 @@ a.atlas-plate:hover {
   margin-top: 0.2rem;
 }
 
-@media (min-width: 64rem) {
-  /* Three prints laid on a table: each smaller and lower than the last. */
-  .far-plates {
-    grid-template-columns: 5fr 4fr 3.2fr;
-    align-items: start;
-    gap: clamp(1.75rem, 3.2vw, 3.5rem);
-  }
-
-  .far-plates .far-plate-card:nth-child(2) {
-    margin-top: 5.5rem;
-  }
-
-  .far-plates .far-plate-card:nth-child(3) {
-    margin-top: 11rem;
-  }
+/* The small print: a thinner frame and a name that may run to two lines. */
+.far-plate-card[data-compact] .atlas-plate {
+  padding: 0.5rem;
 }
 
-.far-waiting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 1.1rem;
-  margin-top: 3.5rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 30%, transparent);
-  color: color-mix(in oklch, var(--color-base-content) 82%, transparent);
+.far-plate-card[data-compact] .atlas-plate__caption {
+  justify-content: flex-end;
+  padding-top: 0.45rem;
 }
 
-.far-waiting .atlas-mono {
-  margin-right: 0.4rem;
-  color: var(--color-primary);
+.far-plate-card[data-compact] figcaption {
+  margin-top: 0.75rem;
 }
 
-.far-waiting a:hover,
+.far-plate-card[data-compact] h3 {
+  font-size: calc(clamp(1.45rem, 2.3vw, 1.9rem) * var(--far-scale));
+  line-height: 1;
+}
+
+.far-plate-card[data-compact] .far-native {
+  font-size: 1.05rem;
+}
+
+.far-plate-card[data-compact] figcaption .atlas-mono {
+  margin-top: 0.3rem;
+}
+
 .far-entry-link:hover {
   color: var(--color-primary);
 }
@@ -1271,25 +1285,15 @@ a.atlas-plate:hover {
   rotate: 12deg;
 }
 
+/* A lone card stays 22rem wide; several share the row, as many as fit at 16rem or more. */
 .far-places {
   display: grid;
-  gap: 3rem;
-}
-
-/* A lone plate stays 22rem wide; several share the row, as many as fit at 16rem or more. */
-.far-places__plates {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 2rem;
+  gap: 2.5rem 2rem;
 }
 
-.far-places__plates .far-plate-card {
+.far-places .far-plate-card {
   max-width: 22rem;
-}
-
-.far-places__list {
-  padding-bottom: 0;
-  font-size: 1.15rem;
 }
 
 .far-next a,
@@ -1300,9 +1304,11 @@ a.atlas-plate:hover {
   border-top: 2px solid currentColor;
 }
 
+/* A signpost, not a title: well under the page title, with room for Garamond's descenders. */
 .far-next .atlas-display,
 .far-along .atlas-display {
-  font-size: calc(clamp(2.6rem, 6vw, 5rem) * var(--far-scale));
+  font-size: calc(clamp(2rem, 3.4vw, 3rem) * var(--far-scale));
+  line-height: 1.1;
   transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1538,14 +1544,5 @@ a.atlas-plate:hover {
 
   .far-postcard[aria-pressed='true'] .far-postcard__back {
     opacity: 1;
-  }
-}
-
-/* Beside the rail the main column is narrow: a lone plate and the list sit side by side only
-   when wide. Several plates keep the full width and the list runs under them. */
-@media (min-width: 90rem) {
-  .far-places:has(.far-places__plates > :only-child):has(.far-places__list) {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
   }
 }

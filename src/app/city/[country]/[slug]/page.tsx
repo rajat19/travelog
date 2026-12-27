@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Contours } from '@/components/Contours';
 import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
 import { Photo } from '@/components/Photo';
-import { plateTransition } from '@/components/Plate';
+import { photoTransition } from '@/components/PlaceCard';
 import { Postcard } from '@/components/Postcard';
 import { TransitionLink } from '@/components/TransitionLink';
 import { countries, getCityBySlug, getCountryBySlug } from '@/data/travel';
@@ -16,7 +16,6 @@ import {
   legOf,
   nativeLang,
   photoNotes,
-  plateNumber,
   reachedFrom,
 } from '@/lib/atlas';
 import { getCityContent } from '@/lib/content';
@@ -53,7 +52,6 @@ export default async function CityPage({ params }: CityPageProps) {
   const { content, frontmatter: fm = {} } = (await getCityContent(countrySlug, slug)) ?? {};
   const [lat, lng] = formatCoords(city.coordinates);
   const cover = photoNotes[city.coverImage];
-  const plate = plateNumber(city);
   const at = citiesByVisit.indexOf(city);
   const stops = [
     ['Previous stop', citiesByVisit[at - 1]],
@@ -72,7 +70,7 @@ export default async function CityPage({ params }: CityPageProps) {
 
   return (
     <article>
-      {/* ===== Title block: the plate on the right ===== */}
+      {/* ===== Title block: the cover photo on the right ===== */}
       <header className="far-city-head relative">
         <Contours seed={at + 37} className="atlas-contours" />
         <div className="far-wrap">
@@ -82,8 +80,7 @@ export default async function CityPage({ params }: CityPageProps) {
           <div className="far-city-head__grid">
             <div>
               <p className="atlas-mono text-primary">
-                {plate && `Plate ${plate} · `}
-                {country.name} · stop {String(at + 1).padStart(2, '0')} of {citiesByVisit.length}
+                {country.name} · {formatVisit(city.visitDate)}
               </p>
               <h1 className="atlas-display far-city-title mt-5">{city.name}</h1>
               {city.nativeName && city.nativeName !== city.name && (
@@ -103,7 +100,7 @@ export default async function CityPage({ params }: CityPageProps) {
               )}
             </div>
             <figure className="atlas-plate far-city-plate">
-              <span className="far-plate__img" style={plateTransition(city)}>
+              <span className="far-plate__img" style={photoTransition(city)}>
                 <Photo
                   src={city.coverImage}
                   alt={`${cover?.title ?? city.name}, ${city.name}`}
@@ -112,10 +109,7 @@ export default async function CityPage({ params }: CityPageProps) {
                 />
               </span>
               <figcaption className="atlas-mono">
-                <span>
-                  {plate && `Plate ${plate} — `}
-                  {cover?.title ?? city.name}
-                </span>
+                <span>{cover?.title ?? city.name}</span>
                 <span>
                   {lat.replace('° ', '°')} {lng.replace('° ', '°')}
                 </span>

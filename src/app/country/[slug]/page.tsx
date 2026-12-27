@@ -3,9 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Contours } from '@/components/Contours';
 import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
-import { Plate } from '@/components/Plate';
+import { PlaceCard } from '@/components/PlaceCard';
 import { Stamp } from '@/components/Stamp';
-import { TransitionLink } from '@/components/TransitionLink';
 import { countries, getCountryBySlug } from '@/data/travel';
 import {
   airportCode,
@@ -15,7 +14,6 @@ import {
   entryLabel,
   entryPin,
   firstArrival,
-  hasPlate,
   journeyThrough,
   nativeLang,
 } from '@/lib/atlas';
@@ -53,8 +51,6 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const tripCount = entries.filter((entry) => entry.trip).length;
   const index = countries.indexOf(country);
   const next = countries[(index + 1) % countries.length];
-  const plated = country.cities.filter(hasPlate);
-  const others = country.cities.filter((city) => !hasPlate(city));
   const ledger = [
     ['Capital', fm.capital],
     ['Best months', fm.bestMonths],
@@ -167,35 +163,16 @@ export default async function CountryPage({ params }: CountryPageProps) {
         </aside>
 
         <div className="far-main">
-          {/* ===== Places: plates for the cities with a photograph, a ledger for the rest ===== */}
+          {/* ===== Places: a print for every city on the sheet ===== */}
           <section>
             <header className="far-section__head">
               <h2 className="atlas-display">Places</h2>
-              <p className="atlas-mono">
-                {country.cities.length} on this sheet · {plated.length} with a plate
-              </p>
+              <p className="atlas-mono">{country.cities.length} on this sheet</p>
             </header>
             <div className="far-places">
-              {plated.length > 0 && (
-                <div className="far-places__plates">
-                  {plated.map((city) => (
-                    <Plate key={city.slug} city={city} sizes="(min-width: 64rem) 30vw, 90vw" />
-                  ))}
-                </div>
-              )}
-              {others.length > 0 && (
-                <ul className="atlas-entry far-places__list">
-                  {others.map((city) => (
-                    <li key={city.slug}>
-                      <TransitionLink href={cityHref(city)}>{city.name}</TransitionLink>
-                      <span className="atlas-mono">
-                        {formatCoords(city.coordinates, 2).join(' ')} ·{' '}
-                        {formatVisit(city.visitDate)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {country.cities.map((city) => (
+                <PlaceCard key={city.slug} city={city} sizes="(min-width: 64rem) 30vw, 90vw" />
+              ))}
             </div>
           </section>
 

@@ -1,5 +1,5 @@
 /**
- * Text formatters for dates, coordinates and plate numbers. Pure functions, no imports.
+ * Text formatters for dates and coordinates. Pure functions, no imports.
  * Run `node src/lib/format.check.mjs` after editing.
  */
 
@@ -55,17 +55,4 @@ const BY = {
 export function formatArrival(transport?: keyof typeof BY, from?: string): string | null {
   if (!transport) return null;
   return from ? `${BY[transport]}, from ${from}` : BY[transport];
-}
-
-/** 1 -> "I", 14 -> "XIV". Plates are numbered the way an atlas numbers them. */
-export function roman(n: number): string {
-  const numerals: [number, string][] = [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; // prettier-ignore
-  let out = '';
-  for (const [value, numeral] of numerals) {
-    while (n >= value) {
-      out += numeral;
-      n -= value;
-    }
-  }
-  return out;
 }

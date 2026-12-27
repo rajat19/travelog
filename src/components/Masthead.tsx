@@ -7,7 +7,7 @@ import { SearchBar } from './SearchBar';
 import { ThemeToggle } from './ThemeToggle';
 import { TransitionLink } from './TransitionLink';
 
-const sections = ['Plates', 'Entries', 'Journey', 'Gazetteer'];
+const sections = ['Places', 'Entries', 'Journey', 'Gazetteer'];
 
 /** The site header: wordmark, the atlas's sections, then search and the day/night switch. */
 export function Masthead({ note }: { note: string }) {
