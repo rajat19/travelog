@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import { Photo } from '@/components/Photo';
 import { motion } from 'framer-motion';
 import { Calendar } from 'lucide-react';
 import type { City } from '@/data/travel';
-import { withBasePath } from '@/lib/assets';
 
 interface CityTimelineProps {
     cities: City[];
@@ -53,11 +52,10 @@ export function CityTimeline({ cities, countrySlug }: CityTimelineProps) {
                                 >
                                     {/* Image */}
                                     <div className="relative h-36 overflow-hidden">
-                                        <Image
-                                            src={withBasePath(city.coverImage)}
+                                        <Photo
+                                            src={city.coverImage}
                                             alt={city.name}
-                                            fill
-                                            className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                            className="transition-transform duration-700 group-hover:scale-110"
                                             sizes="(max-width: 768px) 100vw, 40vw"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />

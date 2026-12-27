@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { withBasePath } from '@/lib/assets';
+import { Photo } from '@/components/Photo';
 
 interface PhotoGridProps {
     images: string[];
@@ -73,11 +72,10 @@ export function PhotoGrid({ images, cityName }: PhotoGridProps) {
                         onClick={() => openLightbox(idx)}
                     >
                         <div className={`relative ${aspectPatterns[idx % aspectPatterns.length]} overflow-hidden`}>
-                            <Image
-                                src={withBasePath(src)}
+                            <Photo
+                                src={src}
                                 alt={`${cityName} photo ${idx + 1}`}
-                                fill
-                                className="object-cover transition-all duration-500 group-hover:scale-110 group-hover:brightness-110"
+                                className="transition-all duration-500 group-hover:scale-110 group-hover:brightness-110"
                                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             />
                             {/* Hover overlay */}
@@ -149,11 +147,10 @@ export function PhotoGrid({ images, cityName }: PhotoGridProps) {
                                 else if (info.offset.x < -80) nextImage();
                             }}
                         >
-                            <Image
-                                src={withBasePath(images[lightboxIndex])}
+                            <Photo
+                                src={images[lightboxIndex]}
                                 alt={`${cityName} photo ${lightboxIndex + 1}`}
-                                fill
-                                className="object-contain"
+                                fit="contain"
                                 sizes="90vw"
                             />
                         </motion.div>

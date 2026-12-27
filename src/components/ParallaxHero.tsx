@@ -2,8 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import Image from 'next/image';
-import { withBasePath } from '@/lib/assets';
+import { Photo } from '@/components/Photo';
 
 interface ParallaxHeroProps {
     imageSrc: string;
@@ -38,11 +37,9 @@ export function ParallaxHero({
                 className="absolute inset-0"
                 style={{ y }}
             >
-                <Image
-                    src={withBasePath(imageSrc)}
+                <Photo
+                    src={imageSrc}
                     alt={imageAlt}
-                    fill
-                    className="object-cover"
                     priority
                     sizes="100vw"
                 />
