@@ -7,17 +7,22 @@ The city may belong to an existing country or to a brand-new country. If the
 country does not yet exist, **run the `add_country` skill first** before
 proceeding here.
 
+A city is **one MDX file plus its images**. Country, city and trip data all live
+in `src/content`; `src/data/travel.ts` only re-exports what
+`scripts/content.mjs` generates from it, so never add data there.
+
 ---
 
 ## Inputs Required
 
-Ask the user for any of the following they haven't already provided:
+Ask the user for any of the following they haven't already provided. **Never
+invent a visit date**: if the user has not given one, ask.
 
 | Field               | Required? | Example                      |
 | ------------------- | --------- | ---------------------------- |
 | City name           | **Yes**   | "Chiang Mai"                 |
 | Parent country name | **Yes**   | "Thailand"                   |
-| Visit date          | **Yes**   | "2025-01" (YYYY-MM format)   |
+| Visit dates         | **Yes**   | "2025-01", or "2025-01-12" to "2025-01-16"; one entry per visit |
 | Short description   | Optional  | (Generate if not provided)   |
 
 You should **research and determine** the following yourself:
@@ -35,16 +40,16 @@ You should **research and determine** the following yourself:
 ### Slug Rules
 
 - Lowercase, hyphenated: `"Ho Chi Minh City"` → `ho-chi-minh`
-- Must be unique within the parent country's `cities` array
-- Must match the MDX filename: `src/content/countries/<country-slug>/cities/<city-slug>.mdx`
+- The slug **is** the MDX filename: `src/content/countries/<country-slug>/cities/<city-slug>.mdx`
+- The country slug is the folder name; nothing else needs to repeat either slug
 
 ### Coordinate Rules
 
 - Use `[latitude, longitude]` format (decimal degrees)
 - Use actual city center coordinates from a reliable source
 - **Critical**: The project uses a low-resolution GeoJSON map (`ne_110m_admin_0_countries.geojson`). If the city is on a coastline or at a country's edge, the marker may render outside the country polygon. In that case, **nudge the coordinates slightly inward** (toward the country interior) and leave a comment explaining the adjustment:
-  ```ts
-  coordinates: [19.076, 73.8777], // Nudged east for the low-res GeoJSON map
+  ```yaml
+  coordinates: [19.076, 73.8777] # Nudged east for the low-res GeoJSON map
   ```
 
 ---
@@ -73,46 +78,13 @@ Generate 2–3 images depicting the city's most iconic landmarks or scenes.
 
 - Local images go in `public/images/<country-slug>/<city-slug>/`
 - Use `.jpg` extension for new images (existing older cities may use `.png`)
-- Paths in `travel.ts` are relative to `public/`: `/images/thailand/bangkok/cover.jpg`
-- The `withBasePath()` helper in components handles GitHub Pages prefix automatically — **do NOT add basePath manually** to paths in `travel.ts`
+- Paths in frontmatter are relative to `public/`: `/images/thailand/bangkok/cover.jpg`
+- The `withBasePath()` helper in components handles GitHub Pages prefix automatically — **do NOT add basePath manually** to paths in frontmatter
+- A local path that does not exist under `public/` **fails the build**
 
 ---
 
-## Step 3 — Add City Data to `src/data/travel.ts`
-
-Add a new `City` object inside the parent country's `cities` array. Follow this exact shape:
-
-```ts
-{
-    slug: '<city-slug>',
-    name: '<City Display Name>',
-    country: '<Country Display Name>',
-    countrySlug: '<country-slug>',
-    coordinates: [<lat>, <lng>],
-    coverImage: '/images/<country-slug>/<city-slug>/cover.jpg',
-    description:
-        '<One to two compelling sentences describing the city. Write in a travel-editorial voice.>',
-    visitDate: '<YYYY-MM>',
-    gallery: [
-        '/images/<country-slug>/<city-slug>/<landmark-1>.jpg',
-        '/images/<country-slug>/<city-slug>/<landmark-2>.jpg',
-        '/images/<country-slug>/<city-slug>/<landmark-3>.jpg',
-    ],
-},
-```
-
-### Data Rules
-
-- `country` is the **display name** (e.g., `'United States'`), not the slug
-- `countrySlug` must **exactly match** the parent `Country.slug`
-- `visitDate` uses `"YYYY-MM"` format (no day)
-- `description` should be 1–2 sentences, evocative and travel-editorial in tone
-- `gallery` should list 2–3 image paths (local or remote Wikimedia URLs)
-- If using remote Wikimedia URLs, ensure `upload.wikimedia.org` is already in `next.config.ts` → `images.remotePatterns` (it is by default)
-
----
-
-## Step 4 — Create City MDX Content
+## Step 3 — Create City MDX Content
 
 Create the file: `src/content/countries/<country-slug>/cities/<city-slug>.mdx`
 
@@ -121,9 +93,17 @@ Create the file: `src/content/countries/<country-slug>/cities/<city-slug>.mdx`
 ```yaml
 ---
 title: <City Name>
-description: <Same description as in travel.ts, or a slightly expanded version>
+description: <One to two compelling sentences in a travel-editorial voice>
+nativeName: "<Name in the local script>" # optional, omit if same as title
+coordinates: [<lat>, <lng>]
+coverImage: "/images/<country-slug>/<city-slug>/cover.jpg"
+gallery:
+  - "/images/<country-slug>/<city-slug>/<landmark-1>.jpg"
+  - "/images/<country-slug>/<city-slug>/<landmark-2>.jpg"
+  - "/images/<country-slug>/<city-slug>/<landmark-3>.jpg"
+visits:
+  - { from: "<YYYY-MM>", to: "<YYYY-MM>" }
 idealDuration: "<N days>"
-lastVisited: "<Month YYYY>"
 bestTimeToVisit: "<Month range>"
 weather: "<Brief weather description, e.g., Hot & humid, 30°C>"
 language: "<Primary language(s)>"
@@ -139,6 +119,20 @@ tags:
   - <tag-3>
 ---
 ```
+
+### Data Rules
+
+- `title` is the display name; `description` is used on cards, in search and on the city page
+- `visits` has one `{ from, to }` per visit. Dates are **quoted** `"YYYY-MM"` or
+  `"YYYY-MM-DD"`; use the same value for both when only the month is known. A
+  repeat visit is a second entry, not an edit of the first
+- The date shown on the site ("Last Visited", card dates, timeline) is the start
+  of the latest visit. Do **not** add `lastVisited`, `visitDate` or
+  `travelMonth`; the build rejects them
+- `gallery` lists 2–3 image paths (local or remote Wikimedia URLs)
+- If using remote Wikimedia URLs, ensure `upload.wikimedia.org` is already in `next.config.ts` → `images.remotePatterns` (it is by default)
+- If the visit belongs to a trip in `src/content/trips/`, add a leg there too
+  (see AGENTS.md §5.3); the leg dates must fall inside one of the city's visits
 
 ### Required Content Sections
 
@@ -222,11 +216,12 @@ Neighborhood recommendations with brief explanations of why each is good.
 
 ---
 
-## Step 5 — Verify
+## Step 4 — Verify
 
 After all files are created:
 
-1. **Run `npm run dev`** and check:
+1. **Run `npm run dev`** (it regenerates the data on start; if the dev server
+   was already running, run `npm run content` so it picks up the new file) and check:
    - The city appears on the home page globe as a marker at the correct coordinates
    - The country page (`/country/<country-slug>/`) lists the new city card
    - The city page (`/city/<country-slug>/<city-slug>/`) loads with:
@@ -237,7 +232,9 @@ After all files are created:
      - Photo gallery
    - No hydration errors in the browser console
 
-2. **Run `npm run build`** to confirm static export succeeds (the city route must be generated by `generateStaticParams`)
+2. **Run `npm run build`** to confirm static export succeeds. It validates the
+   content first and stops with the file name and reason on a missing image, a
+   malformed date or an unknown city in a trip
 
 ---
 
@@ -246,11 +243,10 @@ After all files are created:
 - [ ] City coordinates are accurate (nudged if coastal/edge)
 - [ ] Cover image generated and saved to `public/images/<country-slug>/<city-slug>/cover.jpg`
 - [ ] 2–3 gallery images generated and saved with descriptive filenames
-- [ ] City object added to parent country's `cities` array in `src/data/travel.ts`
-- [ ] `countrySlug` matches parent `Country.slug` exactly
-- [ ] `visitDate` is in `YYYY-MM` format
 - [ ] MDX file created at `src/content/countries/<country-slug>/cities/<city-slug>.mdx`
-- [ ] Frontmatter includes all fields: title, description, idealDuration, lastVisited, bestTimeToVisit, weather, language, currency, timezone, rating, vibe, budgetLevel, dailyBudget, tags
+- [ ] No other file touched (no edits to `src/data/travel.ts`)
+- [ ] `visits` holds real dates supplied by the user, quoted, `YYYY-MM` or `YYYY-MM-DD`
+- [ ] Frontmatter includes all fields: title, description, coordinates, coverImage, gallery, visits, idealDuration, bestTimeToVisit, weather, language, currency, timezone, rating, vibe, budgetLevel, dailyBudget, tags
 - [ ] MDX content uses custom components: Highlight, Tip, FoodGuide, Itinerary, GettingThere, Accommodation, Budget
 - [ ] Content is rich, detailed, and written in first-person travel-editorial voice
 - [ ] `npm run dev` shows the city correctly
