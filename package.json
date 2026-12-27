@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "content": "node scripts/content.mjs",
+    "check:content": "node scripts/content.check.mjs",
+    "predev": "npm run content",
     "dev": "next dev",
-    "prebuild": "node scripts/photos.mjs --check",
+    "prebuild": "npm run content && node scripts/photos.mjs --check",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
