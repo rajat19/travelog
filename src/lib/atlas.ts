@@ -118,6 +118,7 @@ const IATA: Record<string, string> = {
   delhi: 'DEL', cochi: 'COK', shimla: 'SLV', manali: 'KUU', jaipur: 'JAI', lucknow: 'LKO',
   kanpur: 'KNU', chandigarh: 'IXC', mumbai: 'BOM', hyderabad: 'HYD', pondicherry: 'PNY',
   bangalore: 'BLR', almaty: 'ALA', manila: 'MNL', 'hong-kong': 'HKG',
+  hiroshima: 'HIJ',
 };
 
 export const airportCode = (city: City) =>
