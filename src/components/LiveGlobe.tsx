@@ -46,6 +46,8 @@ interface LiveGlobeProps {
   flat: boolean;
   /** Replay the journey hop by hop. */
   playing: boolean;
+  /** Hold the replay where it is; it carries on from the same point when this clears. */
+  paused: boolean;
   /** Journey progress: called with the index of the place just reached. */
   onStep: (index: number) => void;
   onDone: () => void;
@@ -111,6 +113,7 @@ export function LiveGlobe({
   view,
   flat,
   playing,
+  paused,
   onStep,
   onDone,
   onPick,
@@ -119,7 +122,7 @@ export function LiveGlobe({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Everything the render loop reads. Written from effects and event handlers only.
   const state = useRef({
-    props: { places, view, flat, playing, onStep, onDone, onPick },
+    props: { places, view, flat, playing, paused, onStep, onDone, onPick },
     land: [] as Poly[],
     routes: [] as Poly[],
     vecs: [] as Vec[],
@@ -136,7 +139,7 @@ export function LiveGlobe({
   // Latest props for the loop.
   useEffect(() => {
     const s = state.current;
-    s.props = { places, view, flat, playing, onStep, onDone, onPick };
+    s.props = { places, view, flat, playing, paused, onStep, onDone, onPick };
     s.dirty = true;
   });
 
@@ -553,7 +556,7 @@ export function LiveGlobe({
       // Capped so a backgrounded tab does not leap, but loose enough to keep up when throttled.
       const dt = Math.min(400, now - last);
       last = now;
-      const { flat: wantFlat, playing: replay, view: v } = s.props;
+      const { flat: wantFlat, playing: replay, paused: held, view: v } = s.props;
       let moving = false;
 
       // Globe <-> map.
@@ -564,7 +567,9 @@ export function LiveGlobe({
         moving = true;
       }
 
-      if (replay && s.hop < s.routes.length) {
+      if (replay && held) {
+        // Paused: the traveller and the camera stay exactly where they are.
+      } else if (replay && s.hop < s.routes.length) {
         // Ride along the current hop; the camera keeps the traveller centred.
         const from = s.vecs[s.hop];
         const to = s.vecs[s.hop + 1];

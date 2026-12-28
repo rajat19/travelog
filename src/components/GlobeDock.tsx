@@ -44,6 +44,7 @@ export function GlobeDock({
   const router = useRouter();
   const [flat, setFlat] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [reached, setReached] = useState(0);
 
   const { kind, view } = useMemo<{ kind: 'home' | 'country' | 'city'; view: GlobeView }>(() => {
@@ -99,6 +100,11 @@ export function GlobeDock({
   const visited = useMemo(() => countries.map((c) => c.code), [countries]);
   if (!host || !hydrated) return null;
   const stop = places[Math.min(reached, places.length - 1)];
+  const next = places[reached + 1];
+  const endReplay = () => {
+    setPlaying(false);
+    setPaused(false);
+  };
   const home = kind === 'home';
 
   return createPortal(
@@ -110,8 +116,9 @@ export function GlobeDock({
           view={view}
           flat={flat && home}
           playing={playing && home}
+          paused={paused}
           onStep={setReached}
-          onDone={() => setPlaying(false)}
+          onDone={endReplay}
           onPick={(place) => router.push((place as DockPlace).href)}
           label="Globe of every place visited, with routes in order of travel. The same places are listed as links in the gazetteer."
         />
@@ -126,9 +133,20 @@ export function GlobeDock({
               Map
             </button>
           </div>
-          <button type="button" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
-            {playing ? '■ Stop' : '▶ Replay the journey'}
-          </button>
+          {playing ? (
+            <div role="group" aria-label="Journey replay">
+              <button type="button" aria-pressed={paused} onClick={() => setPaused(!paused)}>
+                {paused ? '▶ Resume' : '❚❚ Pause'}
+              </button>
+              <button type="button" onClick={endReplay}>
+                ■ Stop
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setPlaying(true)}>
+              ▶ Replay the journey
+            </button>
+          )}
           <p aria-live="polite">
             {playing ? (
               <>
@@ -136,6 +154,8 @@ export function GlobeDock({
                   {String(reached + 1).padStart(2, '0')} / {places.length}
                 </b>{' '}
                 {stop.name}, {stop.country} · {stop.date}
+                {next && ` · next: ${next.name}`}
+                {paused && ' · paused'}
               </>
             ) : (
               <>Fig. 1 — drag to turn, tap a place to open it. Shaded where it is night now.</>
