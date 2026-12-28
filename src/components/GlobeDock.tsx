@@ -8,10 +8,14 @@ import { LiveGlobe, type GlobePlace, type GlobeView } from './LiveGlobe';
 
 export interface DockPlace extends GlobePlace {
   country: string;
-  /** "Feb 2026" */
-  date: string;
   /** Where a tap on this place goes. */
   href: string;
+}
+
+/** One stop on the route: a place id and when it was reached there, e.g. "Feb 2026". */
+export interface DockStop {
+  id: string;
+  date: string;
 }
 
 export interface DockCountry {
@@ -35,9 +39,13 @@ const subscribeToNothing = () => () => {};
  */
 export function GlobeDock({
   places,
+  stops,
   countries,
 }: {
+  /** Every place, once each. */
   places: DockPlace[];
+  /** The order of travel: trip legs in order, then visits outside a trip, oldest first. */
+  stops: DockStop[];
   countries: DockCountry[];
 }) {
   const pathname = usePathname();
@@ -98,9 +106,12 @@ export function GlobeDock({
   }, [host, hydrated, pathname]);
 
   const visited = useMemo(() => countries.map((c) => c.code), [countries]);
+  const route = useMemo(() => stops.map((stop) => stop.id), [stops]);
   if (!host || !hydrated) return null;
-  const stop = places[Math.min(reached, places.length - 1)];
-  const next = places[reached + 1];
+  const placeAt = (index: number) => places.find((place) => place.id === stops[index]?.id);
+  const at = Math.min(reached, stops.length - 1);
+  const stop = placeAt(at);
+  const next = placeAt(at + 1);
   const endReplay = () => {
     setPlaying(false);
     setPaused(false);
@@ -112,6 +123,7 @@ export function GlobeDock({
       <div className="far-dock__globe">
         <LiveGlobe
           places={places}
+          route={route}
           visited={visited}
           view={view}
           flat={flat && home}
@@ -151,9 +163,9 @@ export function GlobeDock({
             {playing ? (
               <>
                 <b>
-                  {String(reached + 1).padStart(2, '0')} / {places.length}
+                  {String(at + 1).padStart(2, '0')} / {stops.length}
                 </b>{' '}
-                {stop.name}, {stop.country} · {stop.date}
+                {stop?.name}, {stop?.country} · {stops[at]?.date}
                 {next && ` · next: ${next.name}`}
                 {paused && ' · paused'}
               </>

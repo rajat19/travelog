@@ -86,6 +86,15 @@ export const journey: JourneyEntry[] = [
   ),
 ].sort((a, b) => a.stops[0].from.localeCompare(b.stops[0].from));
 
+/**
+ * The order of travel for the globe: every stop of every journey entry, oldest first, so a
+ * trip's legs are followed in the order its file lists them. A city visited on several trips
+ * appears several times.
+ */
+export const routeStops = journey
+  .flatMap((entry) => entry.stops)
+  .filter((stop, i, all) => i === 0 || stop.city !== all[i - 1].city);
+
 export const journeyThrough = (country: Country) =>
   journey.filter((entry) => entry.stops.some((stop) => stop.city.countrySlug === country.slug));
 

@@ -37,8 +37,13 @@ export interface GlobeView {
 }
 
 interface LiveGlobeProps {
-  /** Every place, in order of travel: consecutive places are joined by a route. */
+  /** Every place, once each. */
   places: GlobePlace[];
+  /**
+   * The order of travel, as place ids: consecutive stops are joined by a route. A place
+   * visited on several trips appears several times.
+   */
+  route: string[];
   /** ISO 3166-1 alpha-2 codes of visited countries. */
   visited: string[];
   view: GlobeView;
@@ -48,7 +53,7 @@ interface LiveGlobeProps {
   playing: boolean;
   /** Hold the replay where it is; it carries on from the same point when this clears. */
   paused: boolean;
-  /** Journey progress: called with the index of the place just reached. */
+  /** Journey progress: called with the index (into `route`) of the stop just reached. */
   onStep: (index: number) => void;
   onDone: () => void;
   onPick: (place: GlobePlace) => void;
@@ -109,6 +114,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  */
 export function LiveGlobe({
   places,
+  route,
   visited,
   view,
   flat,
@@ -122,10 +128,13 @@ export function LiveGlobe({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Everything the render loop reads. Written from effects and event handlers only.
   const state = useRef({
-    props: { places, view, flat, playing, paused, onStep, onDone, onPick },
+    props: { places, route, view, flat, playing, paused, onStep, onDone, onPick },
     land: [] as Poly[],
     routes: [] as Poly[],
     vecs: [] as Vec[],
+    // The route: the place id of each stop, and the same stops as vectors.
+    order: [] as string[],
+    stops: [] as Vec[],
     center: toVec(view.center),
     zoom: view.zoom,
     morph: flat ? 1 : 0,
@@ -139,25 +148,28 @@ export function LiveGlobe({
   // Latest props for the loop.
   useEffect(() => {
     const s = state.current;
-    s.props = { places, view, flat, playing, paused, onStep, onDone, onPick };
+    s.props = { places, route, view, flat, playing, paused, onStep, onDone, onPick };
     s.dirty = true;
   });
 
-  // Routes: great circles between consecutive places.
+  // Routes: great circles between consecutive stops of the route.
   useEffect(() => {
     const s = state.current;
     s.vecs = places.map((place) => toVec(place.coordinates));
-    s.routes = s.vecs
+    const byId = new Map(places.map((place, i) => [place.id, s.vecs[i]]));
+    s.order = route.filter((id) => byId.has(id));
+    s.stops = s.order.map((id) => byId.get(id)!);
+    s.routes = s.stops
       .slice(1)
       .map((to, i) =>
         poly(
           Array.from({ length: ROUTE_STEPS + 1 }, (_, k) =>
-            toLatLng(slerp(s.vecs[i], to, k / ROUTE_STEPS))
+            toLatLng(slerp(s.stops[i], to, k / ROUTE_STEPS))
           )
         )
       );
     s.dirty = true;
-  }, [places]);
+  }, [places, route]);
 
   // Land.
   useEffect(() => {
@@ -444,8 +456,8 @@ export function LiveGlobe({
       s.routes.forEach((route, i) => {
         const done = replay ? (i < s.hop ? 1 : i === s.hop ? ease(Math.min(1, s.hopT)) : 0) : 1;
         if (done === 0) return;
-        const span = angle(s.vecs[i], s.vecs[i + 1]);
-        const local = replay || !near.size || near.has(all[i].id) || near.has(all[i + 1].id);
+        const span = angle(s.stops[i], s.stops[i + 1]);
+        const local = replay || !near.size || near.has(s.order[i]) || near.has(s.order[i + 1]);
         ctx.beginPath();
         trace(p, route, false, Math.min(0.16, span / 400) / s.zoom, done);
         ctx.strokeStyle = amber;
@@ -571,8 +583,8 @@ export function LiveGlobe({
         // Paused: the traveller and the camera stay exactly where they are.
       } else if (replay && s.hop < s.routes.length) {
         // Ride along the current hop; the camera keeps the traveller centred.
-        const from = s.vecs[s.hop];
-        const to = s.vecs[s.hop + 1];
+        const from = s.stops[s.hop];
+        const to = s.stops[s.hop + 1];
         const ms = reduced ? 900 : Math.min(1800, 450 + angle(from, to) * 14);
         s.hopT += dt / ms;
         const t = Math.min(1, s.hopT);

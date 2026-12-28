@@ -122,6 +122,12 @@ A ticket shows **Unconfirmed** only for a trip with `confirmed: false`. Exact
 dates (`YYYY-MM-DD`) print as "08 – 12 Oct · 4 nights" and a leg's `transport`
 as "By train, from Tokyo"; a month-only date prints the month and nothing more.
 
+The globe draws and replays the same journey (`routeStops` in `atlas.ts`): a
+trip's legs in the order its file lists them, then visits outside any trip,
+oldest first. A city visited on several trips is a stop several times. Entries
+that share a month keep trips before loose visits, so only exact dates can order
+them properly.
+
 ### Hydration Safety
 
 Client components that depend on browser state (theme, window size) **must**

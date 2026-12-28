@@ -7,13 +7,13 @@ import {
   Noto_Serif_Thai,
 } from 'next/font/google';
 import './globals.css';
-import { GlobeDock, type DockCountry, type DockPlace } from '@/components/GlobeDock';
+import { GlobeDock, type DockCountry, type DockPlace, type DockStop } from '@/components/GlobeDock';
 import { Masthead } from '@/components/Masthead';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { TransitionSettler } from '@/components/TransitionLink';
 import { countries, getTravelStats } from '@/data/travel';
 import { withBasePath } from '@/lib/assets';
-import { cityHref, cityId, citiesByVisit } from '@/lib/atlas';
+import { cityHref, cityId, citiesByVisit, routeStops } from '@/lib/atlas';
 import { formatVisit } from '@/lib/format';
 
 // Display: Cormorant Garamond. Text: EB Garamond. Both load the Vietnamese subset: without it
@@ -65,8 +65,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     name: city.name,
     coordinates: city.coordinates,
     country: city.country,
-    date: formatVisit(city.visitDate),
     href: cityHref(city),
+  }));
+  const stops: DockStop[] = routeStops.map((stop) => ({
+    id: cityId(stop.city),
+    date: formatVisit(stop.from),
   }));
   const dockCountries: DockCountry[] = countries.map(({ slug, code, coordinates }) => ({
     slug,
@@ -116,7 +119,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               note={`A field atlas · ${stats.countries} countries · ${stats.cities} cities`}
             />
             {/* The one globe: it moves into whichever [data-globe-slot] the page renders. */}
-            <GlobeDock places={places} countries={dockCountries} />
+            <GlobeDock places={places} stops={stops} countries={dockCountries} />
             <TransitionSettler />
             <main>{children}</main>
 
