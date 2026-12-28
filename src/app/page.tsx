@@ -106,26 +106,16 @@ export default function Home() {
                 {page.map((country) => {
                   const i = stamped.indexOf(country);
                   return (
-                    <li key={country.slug}>
-                      <Link href={countryHref(country)}>
-                        <span
-                          className={INKS[i % INKS.length]}
-                          style={{ rotate: `${TILTS[i % TILTS.length]}deg` }}
-                        >
-                          <Stamp
-                            shape={SHAPES[i % SHAPES.length]}
-                            name={country.name.toUpperCase()}
-                            date={formatVisit(firstArrival(country)!).toUpperCase()}
-                            code={country.code}
-                            note={`ENTRY · ${country.cities.length} ${country.cities.length === 1 ? 'PLACE' : 'PLACES'}`}
-                          />
-                        </span>
-                        <span className="far-entries__name atlas-mono">
-                          <span className="far-flag" aria-hidden="true">
-                            {flagEmoji(country.code)}
-                          </span>
-                          {country.name}
-                        </span>
+                    <li key={country.slug} style={{ rotate: `${TILTS[i % TILTS.length]}deg` }}>
+                      <Link href={countryHref(country)} className={INKS[i % INKS.length]}>
+                        <Stamp
+                          shape={SHAPES[i % SHAPES.length]}
+                          name={country.name.toUpperCase()}
+                          flag={flagEmoji(country.code)}
+                          date={formatVisit(firstArrival(country)!).toUpperCase()}
+                          code={country.code}
+                          note={`ENTRY · ${country.cities.length} ${country.cities.length === 1 ? 'PLACE' : 'PLACES'}`}
+                        />
                       </Link>
                     </li>
                   );

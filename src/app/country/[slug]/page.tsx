@@ -18,7 +18,7 @@ import {
   nativeLang,
 } from '@/lib/atlas';
 import { getCountryContent } from '@/lib/content';
-import { formatCoords, formatStay, formatVisit } from '@/lib/format';
+import { flagEmoji, formatCoords, formatStay, formatVisit } from '@/lib/format';
 
 interface CountryPageProps {
   params: Promise<{ slug: string }>;
@@ -80,6 +80,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 <Stamp
                   shape="round"
                   name={country.name.toUpperCase()}
+                  flag={flagEmoji(country.code)}
                   date={formatVisit(arrival).toUpperCase()}
                   code={country.code}
                   note="FIRST ENTRY"

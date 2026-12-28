@@ -15,6 +15,8 @@ interface StampProps {
   code: string;
   /** e.g. "ENTRY · 5 PLACES" */
   note: string;
+  /** The country's flag emoji, printed beside the name inside the frame. */
+  flag?: string;
   className?: string;
 }
 
@@ -46,14 +48,21 @@ const frames: Record<StampShape, React.ReactNode> = {
   ),
 };
 
-export function Stamp({ shape, name, date, code, note, className }: StampProps) {
+/** Width kept for the flag and the gap after it, in viewBox units. */
+const FLAG = 23;
+
+export function Stamp({ shape, name, date, code, note, flag, className }: StampProps) {
   const id = useId();
   // Long lines are squeezed to fit the frame, never stretched.
   const fit = (text: string, max: number, perChar: number) =>
     text.length * perChar > max
       ? { textLength: max, lengthAdjust: 'spacingAndGlyphs' as const }
       : {};
-  const inner = shape === 'hex' ? 112 : 148;
+  const inner = shape === 'hex' ? 124 : 148;
+  // The flag sits left of the name and the pair is centred; the name gives up the flag's width.
+  const nameMax = inner - (flag ? FLAG : 0);
+  const nameWidth = Math.min(name.length * 12.5, nameMax);
+  const nameLeft = 100 - (nameWidth + (flag ? FLAG : 0)) / 2 + (flag ? FLAG : 0);
 
   return (
     <svg
@@ -71,6 +80,7 @@ export function Stamp({ shape, name, date, code, note, className }: StampProps) 
               <path id={`${id}-low`} d="M100,100 m-71,0 a71,71 0 0,0 142,0" fill="none" />
               <text className="far-stamp__name">
                 <textPath href={`#${id}-top`} startOffset="50%">
+                  {flag && <tspan className="far-stamp__flag">{flag} </tspan>}
                   {name}
                 </textPath>
               </text>
@@ -88,7 +98,17 @@ export function Stamp({ shape, name, date, code, note, className }: StampProps) 
             </>
           ) : (
             <>
-              <text x="100" y="74" className="far-stamp__name" {...fit(name, inner, 12.5)}>
+              {flag && (
+                <text x={nameLeft - FLAG} y="74" textAnchor="start" className="far-stamp__flag">
+                  {flag}
+                </text>
+              )}
+              <text
+                x={nameLeft + nameWidth / 2}
+                y="74"
+                className="far-stamp__name"
+                {...fit(name, nameMax, 12.5)}
+              >
                 {name}
               </text>
               <text x="100" y="109" className="far-stamp__date far-stamp__date--lg">
