@@ -41,6 +41,8 @@ export interface TripLeg {
     depart: string;
     /** How this city was reached. Always set on confirmed trips. */
     transport?: 'flight' | 'train' | 'bus' | 'car' | 'motorbike' | 'ferry' | 'walk';
+    /** Aircraft type, e.g. "Airbus A320neo". Only on flight legs, and only when recorded. */
+    aircraft?: string;
 }
 
 export interface Trip {
