@@ -1,4 +1,7 @@
-import { formatVisit } from '@/lib/format';
+import Link from 'next/link';
+import { Bus, Car, Footprints, Motorbike, Plane, Ship, TrainFront } from 'lucide-react';
+import type { TripLeg } from '@/data/travel';
+import { formatArrival, formatVisit } from '@/lib/format';
 
 interface Pin {
   /** "YYYY-MM" */
@@ -63,6 +66,31 @@ export function TimeScale({
   );
 }
 
+type Transport = NonNullable<TripLeg['transport']>;
+
+const ICONS = {
+  flight: Plane,
+  train: TrainFront,
+  bus: Bus,
+  car: Car,
+  motorbike: Motorbike,
+  ferry: Ship,
+  walk: Footprints,
+};
+
+/** How a place was reached, as a small line icon in the ticket's ink. */
+export function TransportIcon({ transport }: { transport: Transport }) {
+  const Icon = ICONS[transport];
+  return (
+    <Icon
+      className="far-transport"
+      role="img"
+      aria-label={formatArrival(transport)!}
+      strokeWidth={1.5}
+    />
+  );
+}
+
 interface TicketProps {
   /** "Trip 02" / "Visit 01" */
   label: string;
@@ -72,6 +100,8 @@ interface TicketProps {
   code: string;
   /** A trip the content marks `confirmed: false`: a dashed edge and an "Unconfirmed" badge. */
   draft?: boolean;
+  /** One more small line for the stub, e.g. the aircraft type. */
+  stubNote?: string;
   children: React.ReactNode;
 }
 
@@ -93,7 +123,7 @@ function Barcode({ text }: { text: string }) {
 /**
  * One trip or visit, printed as a boarding-pass ticket with a tear-off stub.
  */
-export function Ticket({ label, from, code, draft, children }: TicketProps) {
+export function Ticket({ label, from, code, draft, stubNote, children }: TicketProps) {
   const [mon, year] = formatVisit(from).split(' ');
   return (
     <li className="far-ticket-wrap">
@@ -113,6 +143,7 @@ export function Ticket({ label, from, code, draft, children }: TicketProps) {
           <span>
             {mon} {year}
           </span>
+          {stubNote && <span>{stubNote}</span>}
           <Barcode text={`${code}${from}${label}`} />
         </div>
       </div>
@@ -143,5 +174,68 @@ export function TicketFacts({
         </div>
       ))}
     </dl>
+  );
+}
+
+interface RouteEnd {
+  /** Three-letter code, e.g. "KNU". */
+  code: string;
+  name: string;
+}
+
+/**
+ * The line a boarding pass leads with: where from, how, where to ("KNU - plane - BKK", with the
+ * city names under the codes). Render it only when the trip records both the origin and the
+ * transport.
+ */
+export function TicketRoute({
+  from,
+  to,
+  transport,
+}: {
+  from: RouteEnd;
+  to: RouteEnd;
+  transport: Transport;
+}) {
+  return (
+    <p className="far-ticket__route">
+      {[from, to].flatMap((end, i) => [
+        i === 1 && (
+          <span key="via" className="far-ticket__via">
+            <TransportIcon transport={transport} />
+          </span>
+        ),
+        <span key={i} className="far-ticket__end">
+          <b>{end.code}</b>
+          <small>{end.name}</small>
+        </span>,
+      ])}
+    </p>
+  );
+}
+
+/**
+ * The stops of a trip in order, each a link. Between two stops sits the icon of how the later
+ * one was reached, or a plain arrow when the trip does not record it.
+ */
+export function TicketStops({
+  stops,
+}: {
+  stops: { name: string; href: string; transport?: Transport }[];
+}) {
+  return (
+    <p className="far-ticket__stops">
+      {stops.map((stop, i) => (
+        <span key={`${stop.href} ${i}`} className="far-ticket__hop">
+          {i > 0 &&
+            (stop.transport ? (
+              <TransportIcon transport={stop.transport} />
+            ) : (
+              <span aria-hidden="true">→</span>
+            ))}
+          <Link href={stop.href}>{stop.name}</Link>
+        </span>
+      ))}
+    </p>
   );
 }

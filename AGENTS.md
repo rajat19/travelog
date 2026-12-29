@@ -35,6 +35,7 @@ paper, contour lines, an ink globe, coordinates as ornament. The site features:
 | Globe          | `LiveGlobe` (own Canvas 2D renderer, Natural Earth 1:110m) |
 | Animations     | CSS + the View Transitions API (`TransitionLink`)  |
 | Search         | `fuse.js`                                          |
+| Icons          | `lucide-react` (transport icons on tickets only)   |
 | Fonts          | Google Fonts — **Cormorant Garamond** (display), **EB Garamond** (text), **IBM Plex Mono** (labels), **Noto Serif Thai** (Thai names), **Caveat** (handwriting) |
 | Deployment     | GitHub Actions → GitHub Pages (static `out/` dir)  |
 
@@ -101,7 +102,7 @@ travelog/
 | `Contours`           | Server         | SVG contour lines behind page headers              |
 | `PlaceCard`          | Server         | A city's cover photo in a print frame, linking to its page; `compact` on the home grid |
 | `Stamp`              | Server         | SVG rubber entry stamp (round, rect, oval, hex)    |
-| `TimeScale`, `Ticket`, `TicketFacts` | Server | `Journey.tsx`: the ruled time scale and boarding-pass tickets for trips and visits |
+| `TimeScale`, `Ticket`, `TicketFacts`, `TicketRoute`, `TicketStops` | Server | `Journey.tsx`: the ruled time scale and boarding-pass tickets for trips and visits, with the route line and transport icons |
 | `Postcard`           | Client         | Gallery photo; turns over to a handwritten note when it has one |
 | `Photo`              | Server/Client  | `<picture>` over the photo manifest (see §5.4)     |
 | `blocks` (`mdx.tsx`) | Server         | The MDX callouts; they only emit `mdx-block` class names, styled in `atlas.css` |
@@ -119,8 +120,12 @@ pathname (`/` whole globe, `/country/<slug>` a lens on the country,
 `src/lib/atlas.ts` builds `journey`: every trip in `src/content/trips`, plus each
 city visit that no trip leg covers as its own single stop. Nothing is inferred.
 A ticket shows **Unconfirmed** only for a trip with `confirmed: false`. Exact
-dates (`YYYY-MM-DD`) print as "08 – 12 Oct · 4 nights" and a leg's `transport`
-as "By train, from Tokyo"; a month-only date prints the month and nothing more.
+dates (`YYYY-MM-DD`) print as "08 – 12 Oct · 4 nights"; a month-only date
+prints the month and nothing more. A leg's `transport` is an icon: on a city's
+visit ticket as a route line (origin code, icon, destination code) when the
+trip also gives the origin (the previous leg, or `home` for the first), and
+between the stops of a trip ticket, where a leg without one keeps a plain arrow.
+A flight leg's `aircraft`, when recorded, prints on the visit ticket's stub.
 
 The globe draws and replays the same journey (`routeStops` in `atlas.ts`): a
 trip's legs in the order its file lists them, then visits outside any trip,
@@ -306,13 +311,15 @@ body is free for a route story later):
 title: Japan, October 2025
 home: india/bangalore       # home base, "<country>/<city>" of an existing city file
 legs:                       # in travel order
-  - { city: japan/tokyo, arrive: "2025-10-03", depart: "2025-10-08", transport: flight }
+  - { city: japan/tokyo, arrive: "2025-10-03", depart: "2025-10-08", transport: flight, aircraft: "Boeing 787-9" }
   - { city: japan/kyoto, arrive: "2025-10-08", depart: "2025-10-12", transport: train }
 ---
 ```
 
 - `transport` is how that city was reached: `flight`, `train`, `bus`, `car`,
   `motorbike`, `ferry` or `walk`.
+- `aircraft` is optional and only allowed on a `flight` leg: the type flown,
+  e.g. `"Airbus A320neo"`. Leave it out when it is not known.
 - Each leg's dates must fall inside one of that city's `visits`, so the two
   cannot drift apart.
 - `confirmed: false` marks a draft: it may omit `home` and `transport`, and the

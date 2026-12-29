@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Contours } from '@/components/Contours';
-import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
+import { Ticket, TicketFacts, TicketRoute, TimeScale } from '@/components/Journey';
 import { Photo } from '@/components/Photo';
 import { photoTransition } from '@/components/PlaceCard';
 import { Postcard } from '@/components/Postcard';
@@ -152,6 +152,8 @@ export default async function CityPage({ params }: CityPageProps) {
               {city.visits.map((visit, i) => {
                 // The trip this visit belongs to, when the content records one.
                 const leg = legOf(city, visit);
+                const { transport, aircraft } = leg?.trip.legs[leg.index] ?? {};
+                const origin = leg && reachedFrom(leg.trip, leg.index);
                 const companions = leg?.trip.legs
                   .filter((_, index) => index !== leg.index)
                   .map((other) => getCityBySlug(...(other.city.split('/') as [string, string])))
@@ -162,18 +164,20 @@ export default async function CityPage({ params }: CityPageProps) {
                     label={`Visit ${String(i + 1).padStart(2, '0')}`}
                     from={visit.from}
                     code={airportCode(city)}
+                    stubNote={aircraft}
                   >
+                    {origin && transport && (
+                      <TicketRoute
+                        from={{ code: airportCode(origin), name: origin.name }}
+                        to={{ code: airportCode(city), name: city.name }}
+                        transport={transport}
+                      />
+                    )}
                     <TicketFacts
                       rows={[
                         ['Dates', formatStay(visit.from, visit.to)],
-                        [
-                          'Arrived',
-                          leg &&
-                            formatArrival(
-                              leg.trip.legs[leg.index].transport,
-                              reachedFrom(leg.trip, leg.index)
-                            ),
-                        ],
+                        // Without a known origin there is no route line: say how, at least.
+                        ['Arrived', !origin && formatArrival(transport)],
                         [
                           'Same trip',
                           !companions

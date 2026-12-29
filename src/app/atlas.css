@@ -1196,10 +1196,71 @@ a.atlas-plate:hover {
   line-height: 1.4;
 }
 
-.far-ticket__stops > * + *::before {
-  content: '→';
-  margin-right: 0.5rem;
+/* A stop with, before it, how it was reached: kept together when the line wraps. */
+.far-ticket__hop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.far-ticket__hop > span,
+.far-ticket__hop > .far-transport {
   color: var(--color-primary);
+}
+
+.far-transport {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Origin, transport, destination: codes large, city names small under them. */
+.far-ticket__route {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(2.75rem, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.far-ticket__end {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.far-ticket__end:last-child {
+  text-align: right;
+}
+
+.far-ticket__end b {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.far-ticket__end small {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: var(--far-faint);
+}
+
+/* The icon rides a dashed line between the two ends. */
+.far-ticket__via {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: start;
+  height: 1.6rem;
+  color: var(--color-primary);
+}
+
+.far-ticket__via::before,
+.far-ticket__via::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--far-rule);
 }
 
 .far-ticket__stops a {

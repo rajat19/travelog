@@ -34,6 +34,7 @@ export interface Stop {
   /** "YYYY-MM" or "YYYY-MM-DD". */
   from: string;
   to: string;
+  /** How this stop was reached, when the trip records it. */
   transport?: TripLeg['transport'];
 }
 
@@ -110,9 +111,9 @@ export const entryPin = (entry: JourneyEntry) => ({
 });
 
 /** Where a leg was reached from: the previous leg's city, or the trip's home base. */
-export function reachedFrom(trip: Trip, index: number): string | undefined {
+export function reachedFrom(trip: Trip, index: number): City | undefined {
   const from = index > 0 ? trip.legs[index - 1].city : trip.home;
-  return from && getCityBySlug(...(from.split('/') as [string, string]))?.name;
+  return from ? getCityBySlug(...(from.split('/') as [string, string])) : undefined;
 }
 
 // ===== Airport codes =====

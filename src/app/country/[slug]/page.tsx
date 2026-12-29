@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Contours } from '@/components/Contours';
-import { Ticket, TicketFacts, TimeScale } from '@/components/Journey';
+import { Ticket, TicketFacts, TicketStops, TimeScale } from '@/components/Journey';
 import { PlaceCard } from '@/components/PlaceCard';
 import { Stamp } from '@/components/Stamp';
 import { countries, getCountryBySlug } from '@/data/travel';
@@ -145,13 +145,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
                       code={airportCode(entry.stops[0].city)}
                       draft={entry.trip?.confirmed === false}
                     >
-                      <p className="far-ticket__stops">
-                        {entry.stops.map((stop) => (
-                          <Link key={cityId(stop.city)} href={cityHref(stop.city)}>
-                            {stop.city.name}
-                          </Link>
-                        ))}
-                      </p>
+                      <TicketStops
+                        stops={entry.stops.map((stop) => ({
+                          name: stop.city.name,
+                          href: cityHref(stop.city),
+                          transport: stop.transport,
+                        }))}
+                      />
                       <TicketFacts
                         rows={[['Dates', formatStay(from, entry.stops[entry.stops.length - 1].to)]]}
                       />
