@@ -200,6 +200,13 @@ export function loadContent({ contentDir = 'src/content', publicDir = 'public' }
             `${label}.transport "${leg.transport}" must be one of: ${TRANSPORT.join(', ')}`
           );
         }
+        if (leg?.aircraft !== undefined) {
+          if (typeof leg.aircraft !== 'string' || !leg.aircraft.trim()) {
+            fail(file, `${label}.aircraft must be a non-empty string, e.g. "Airbus A320neo"`);
+          } else if (leg.transport !== 'flight') {
+            fail(file, `${label}.aircraft is only for a leg with "transport: flight"`);
+          }
+        }
         const arrive = date(file, `${label}.arrive`, leg?.arrive);
         const depart = date(file, `${label}.depart`, leg?.depart);
         if (!arrive || !depart) return;
@@ -223,6 +230,7 @@ export function loadContent({ contentDir = 'src/content', publicDir = 'public' }
           arrive: leg.arrive,
           depart: leg.depart,
           transport: leg.transport,
+          aircraft: leg.aircraft,
         });
       });
     }

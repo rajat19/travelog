@@ -1,147 +1,102 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, MapPin, Globe, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { countries, getAllCities } from '@/data/travel';
 
 interface SearchItem {
-    type: 'country' | 'city';
-    name: string;
-    description: string;
-    href: string;
-    country?: string;
+  name: string;
+  description: string;
+  href: string;
+  /** "Country", or "City · Thailand". */
+  kind: string;
 }
 
 const searchItems: SearchItem[] = [
-    ...countries.map((c) => ({
-        type: 'country' as const,
-        name: c.name,
-        description: c.description,
-        href: `/country/${c.slug}`,
-    })),
-    ...getAllCities().map((c) => ({
-        type: 'city' as const,
-        name: c.name,
-        description: c.description,
-        href: `/city/${c.countrySlug}/${c.slug}`,
-        country: c.country,
-    })),
+  ...countries.map((c) => ({
+    name: c.name,
+    description: c.description,
+    href: `/country/${c.slug}`,
+    kind: 'Country',
+  })),
+  ...getAllCities().map((c) => ({
+    name: c.name,
+    description: c.description,
+    href: `/city/${c.countrySlug}/${c.slug}`,
+    kind: `City · ${c.country}`,
+  })),
 ];
 
-const fuse = new Fuse(searchItems, {
-    keys: ['name', 'description', 'country'],
-    threshold: 0.3,
-    includeScore: true,
-});
+const fuse = new Fuse(searchItems, { keys: ['name', 'description', 'kind'], threshold: 0.3 });
 
-interface SearchBarProps {
-    onClose?: () => void;
-}
+/** Fuzzy search over every country and city, set as a gazetteer lookup under the masthead. */
+export function SearchBar({ onClose }: { onClose: () => void }) {
+  const [query, setQueryState] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
-export function SearchBar({ onClose }: SearchBarProps) {
-    const [query, setQueryState] = useState('');
-    const [selectedIndex, setSelectedIndex] = useState(-1);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const router = useRouter();
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
-    useEffect(() => {
-        inputRef.current?.focus();
-    }, []);
+  const results = useMemo(
+    () => (query.trim() === '' ? [] : fuse.search(query, { limit: 8 }).map((r) => r.item)),
+    [query]
+  );
 
-    const results = useMemo(
-        () => (query.trim() === '' ? [] : fuse.search(query).map((r) => r.item)),
-        [query]
-    );
+  // Every query change resets the keyboard selection.
+  const setQuery = (value: string) => {
+    setQueryState(value);
+    setSelectedIndex(-1);
+  };
 
-    // Every query change resets the keyboard selection.
-    const setQuery = (value: string) => {
-        setQueryState(value);
-        setSelectedIndex(-1);
-    };
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.min(prev + 1, results.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.max(prev - 1, -1));
+    } else if (e.key === 'Enter' && results.length > 0) {
+      router.push(results[Math.max(selectedIndex, 0)].href);
+      onClose();
+    } else if (e.key === 'Escape') {
+      onClose();
+    }
+  };
 
-    const navigateTo = useCallback(
-        (href: string) => {
-            router.push(href);
-            setQueryState('');
-            setSelectedIndex(-1);
-            onClose?.();
-        },
-        [router, onClose]
-    );
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setSelectedIndex((prev) => Math.min(prev + 1, results.length - 1));
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setSelectedIndex((prev) => Math.max(prev - 1, -1));
-        } else if (e.key === 'Enter' && selectedIndex >= 0) {
-            navigateTo(results[selectedIndex].href);
-        } else if (e.key === 'Escape') {
-            onClose?.();
-        }
-    };
-
-    return (
-        <div className="relative w-full">
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-base-content/40" />
-                <input
-                    ref={inputRef}
-                    type="text"
-                    placeholder="Search countries and cities..."
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    className="input input-bordered w-full pl-10 pr-10"
-                />
-                {query && (
-                    <button
-                        onClick={() => setQuery('')}
-                        className="absolute right-3 top-1/2 -translate-y-1/2"
-                    >
-                        <X className="h-4 w-4 text-base-content/40 hover:text-base-content" />
-                    </button>
-                )}
-            </div>
-
-            {/* Results dropdown */}
-            {results.length > 0 && (
-                <div className="absolute z-50 mt-2 w-full rounded-box border border-base-300 bg-base-100 shadow-xl">
-                    <ul className="menu p-2">
-                        {results.map((item, idx) => (
-                            <li key={item.href}>
-                                <button
-                                    onClick={() => navigateTo(item.href)}
-                                    className={`flex items-center gap-3 ${idx === selectedIndex ? 'active' : ''}`}
-                                >
-                                    {item.type === 'country' ? (
-                                        <Globe className="h-4 w-4 text-primary" />
-                                    ) : (
-                                        <MapPin className="h-4 w-4 text-secondary" />
-                                    )}
-                                    <div className="min-w-0 flex-1 text-left">
-                                        <p className="truncate font-medium">{item.name}</p>
-                                        <p className="truncate text-xs text-base-content/50">
-                                            {item.type === 'city' && `${item.country} · `}
-                                            {item.description}
-                                        </p>
-                                    </div>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-
-            {query.trim() !== '' && results.length === 0 && (
-                <div className="absolute z-50 mt-2 w-full rounded-box border border-base-300 bg-base-100 p-6 text-center shadow-xl">
-                    <p className="text-base-content/50">No destinations found for &ldquo;{query}&rdquo;</p>
-                </div>
-            )}
-        </div>
-    );
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="search"
+        className="far-search__input"
+        placeholder="Look up a country or a city"
+        aria-label="Search countries and cities"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+      {results.length > 0 && (
+        <ul className="atlas-entry far-search__results">
+          {results.map((item, i) => (
+            <li key={item.href} data-active={i === selectedIndex || undefined}>
+              <Link href={item.href} onClick={onClose}>
+                {item.name}
+              </Link>
+              <span className="atlas-mono">{item.kind}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {query.trim() !== '' && results.length === 0 && (
+        <p className="atlas-mono far-search__none" role="status">
+          No place in the atlas matches &ldquo;{query}&rdquo;
+        </p>
+      )}
+    </>
+  );
 }

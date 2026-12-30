@@ -122,12 +122,13 @@ tags:
 
 ### Data Rules
 
-- `title` is the display name; `description` is used on cards, in search and on the city page
+- `title` is the display name; `description` is used in search and as the lead on the city page
 - `visits` has one `{ from, to }` per visit. Dates are **quoted** `"YYYY-MM"` or
   `"YYYY-MM-DD"`; use the same value for both when only the month is known. A
   repeat visit is a second entry, not an edit of the first
-- The date shown on the site ("Last Visited", card dates, timeline) is the start
-  of the latest visit. Do **not** add `lastVisited`, `visitDate` or
+- The dates shown on the site (place cards, gazetteer, the visit tickets and
+  time scale on the city page) come from `visits`; place cards and the gazetteer show
+  the start of the latest visit. Do **not** add `lastVisited`, `visitDate` or
   `travelMonth`; the build rejects them
 - `gallery` lists 2–3 image paths (local or remote Wikimedia URLs)
 - If using remote Wikimedia URLs, ensure `upload.wikimedia.org` is already in `next.config.ts` → `images.remotePatterns` (it is by default)
@@ -222,14 +223,15 @@ After all files are created:
 
 1. **Run `npm run dev`** (it regenerates the data on start; if the dev server
    was already running, run `npm run content` so it picks up the new file) and check:
-   - The city appears on the home page globe as a marker at the correct coordinates
-   - The country page (`/country/<country-slug>/`) lists the new city card
+   - The city appears on the home page: on the globe at the correct coordinates,
+     as a print under Places, in the gazetteer, and as a ticket in the Journey strip
+   - The country sheet (`/country/<country-slug>/`) shows the city as a card under Places
    - The city page (`/city/<country-slug>/<city-slug>/`) loads with:
-     - Hero image
-     - TripInfoBar with all frontmatter metadata
-     - RatingBadge with rating, vibe, budget level
-     - Full MDX content with styled custom components
-     - Photo gallery
+     - The cover photo in the title block
+     - The facts ledger filled from the display frontmatter
+     - The locator globe and one ticket per visit in the left rail
+     - Full MDX content: tips as handwritten margin notes, other callouts as ruled blocks
+     - The gallery as postcards
    - No hydration errors in the browser console
 
 2. **Run `npm run build`** to confirm static export succeeds. It validates the

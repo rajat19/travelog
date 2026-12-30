@@ -7,26 +7,7 @@ import { compileMDX } from 'next-mdx-remote/rsc';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import {
-    Tip,
-    Itinerary,
-    FoodGuide,
-    GettingThere,
-    Accommodation,
-    Budget,
-    Highlight,
-} from '@/components/mdx';
-
-/** Custom components available inside MDX files */
-const mdxComponents = {
-    Tip,
-    Itinerary,
-    FoodGuide,
-    GettingThere,
-    Accommodation,
-    Budget,
-    Highlight,
-};
+import { blocks } from '@/components/mdx';
 
 export interface TravelContentFrontmatter {
     title?: string;
@@ -34,8 +15,6 @@ export interface TravelContentFrontmatter {
 
     // ── Trip metadata (scalar values for page layout) ──
     idealDuration?: string;
-    /** Not read from MDX: the city page fills it in from the city's `visits`. */
-    lastVisited?: string;
     bestTimeToVisit?: string;
     weather?: string;
     language?: string;
@@ -74,7 +53,7 @@ async function loadMdxFile(filePath: string): Promise<TravelContentResult | null
         const source = await fs.readFile(filePath, 'utf8');
         const { content, frontmatter } = await compileMDX<TravelContentFrontmatter>({
             source,
-            components: mdxComponents,
+            components: blocks,
             options: {
                 parseFrontmatter: true,
                 mdxOptions: {

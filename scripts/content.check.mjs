@@ -76,6 +76,18 @@ try {
   rejects(cityFile, city, city.replace('"2025-10-03"', '"2025-10-09"'), /ends before it starts/);
   rejects(tripFile, trip, trip.replace(/2025-10/g, '2024-01'), /matches no entry in "visits"/);
   rejects(tripFile, trip, trip.replace(', transport: flight', ''), /transport is required/);
+  rejects(
+    tripFile,
+    trip,
+    trip.replace('transport: flight', 'transport: train, aircraft: "Airbus A320neo"'),
+    /aircraft is only for a leg with "transport: flight"/
+  );
+  write(
+    tripFile,
+    trip.replace('transport: flight', 'transport: flight, aircraft: "Airbus A320neo"')
+  );
+  load(); // an aircraft on a flight leg is accepted
+  write(tripFile, trip);
   load(); // the restored tree is valid again
 
   console.log('content validation check passed');

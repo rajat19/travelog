@@ -117,7 +117,7 @@ tags:
 
 - `title` is the **full display name** (e.g., `United States`, `South Korea`)
 - `code` is the **ISO 3166-1 alpha-2** code in uppercase
-- `description` is used on the country card, in search and on the country page
+- `description` is used in search and as the lead on the country sheet
 - The country's cities are the files in its `cities/` folder; there is no list to maintain
 - Countries and cities are ordered by latest visit, so there is no position to choose
 
@@ -207,7 +207,7 @@ images: {
 ## Step 5 — Add Cities
 
 After the country is set up, use the **`add_city` skill** to add at least one
-city. A country with zero cities will render as an empty page with no city cards.
+city. A country with zero cities gets no entry stamp, no trips and an empty Places list.
 
 ---
 
@@ -218,14 +218,14 @@ After the country and at least one city are created:
 1. **Run `npm run dev`** (it regenerates the data on start; if the dev server
    was already running, run `npm run content` so it picks up the new files) and check:
    - The country appears on the home page globe (polygon highlighted via ISO code)
-   - The country card appears in the home page grid
-   - The country page (`/country/<country-slug>/`) loads with:
-     - Hero banner with cover image
-     - CountryInfoBar with all frontmatter metadata
-     - RatingBadge
+   - The country has an entry stamp on the home page's passport spread and an
+     article in the gazetteer
+   - The country sheet (`/country/<country-slug>/`) loads with:
+     - The title with its first-entry stamp
+     - The facts ledger (capital, best months, entry, days in country, character)
+     - The globe lens and the trips rail on the left
+     - Places: a photo card for every city
      - Full MDX content with styled custom components
-     - Sidebar navigation listing cities
-     - City cards grid
    - No hydration errors in the browser console
 
 2. **Run `npm run build`** to confirm static export succeeds. It validates the

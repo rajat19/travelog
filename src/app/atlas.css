@@ -1,0 +1,1615 @@
+/* ============================================================
+   Field Atlas: the site's look. Light is survey paper and blue-black
+   ink, dark is a night chart. The palette itself is the two DaisyUI
+   themes in globals.css, so markup uses bg-base-100 / text-primary /
+   border-base-content tokens. This file is everything else:
+     .atlas-*  type, map frame, ledger, gazetteer, prose, plate
+     .far-*    page layout, the globe dock, stamps, tickets, postcards
+   ============================================================ */
+
+.far-root {
+  --atlas-grain-blend: multiply;
+  --atlas-grain-opacity: 0.55;
+  --atlas-shadow: oklch(0.24 0.035 258 / 0.6);
+  --far-ink-blend: multiply;
+  --far-card: color-mix(in oklch, var(--color-base-100) 70%, white);
+  --far-rule: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  --far-faint: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+  --globe-shade: oklch(0.24 0.035 258 / 0.13); /* night side of the globe */
+  /* Cormorant has a small x-height: display sizes are set larger to hold their weight. */
+  --far-scale: 1.12;
+
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  font-family: var(--font-atlas-body), Georgia, serif;
+  font-size: 1.15rem;
+}
+
+[data-theme='golden-hour-dark'] .far-root {
+  --atlas-grain-blend: soft-light;
+  --atlas-grain-opacity: 0.5;
+  --atlas-shadow: oklch(0 0 0 / 0.8);
+  --far-ink-blend: normal;
+  --far-card: var(--color-base-200);
+  --globe-shade: oklch(0 0 0 / 0.42);
+}
+
+/* Paper grain + a soft foxing vignette, behind everything. */
+.far-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      120% 80% at 50% 0%,
+      transparent 55%,
+      color-mix(in oklch, var(--color-base-300) 55%, transparent)
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: var(--atlas-grain-blend);
+  opacity: var(--atlas-grain-opacity);
+}
+
+/* ===== Type ===== */
+.atlas-display {
+  font-family: var(--font-atlas-display), 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 0.9;
+}
+
+.atlas-display em {
+  font-style: italic;
+  color: var(--color-primary);
+}
+
+.atlas-mono {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.atlas-masthead {
+  border-bottom: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+.atlas-masthead a:hover {
+  color: var(--color-primary);
+}
+
+.atlas-lead {
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
+  max-width: 34ch;
+}
+
+/* Coordinates as ornament: big, light, tabular. */
+.atlas-coords {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: clamp(1rem, 2.1vw, 1.75rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-coords span + span::before {
+  content: '·';
+  margin: 0 0.6em;
+  color: var(--color-primary);
+}
+
+/* ===== Hero: contours + neatline ===== */
+.atlas-hero {
+  overflow-x: clip;
+}
+
+.atlas-contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  color: var(--color-base-content);
+  opacity: 0.2;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* Map margin: a fine frame with a ruled tick strip top and bottom. */
+.atlas-neatline {
+  position: relative;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  outline: 1px solid color-mix(in oklch, var(--color-base-content) 25%, transparent);
+  outline-offset: 5px;
+}
+
+.atlas-neatline::before,
+.atlas-neatline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 60px);
+  background-size:
+    100% 4px,
+    100% 7px;
+  background-repeat: no-repeat;
+}
+
+.atlas-neatline::before {
+  top: 0;
+}
+
+.atlas-neatline::after {
+  bottom: 0;
+  background-position: bottom;
+}
+
+.atlas-neatline__degrees {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1.6rem;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+  color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+/* ===== Plates: photographs tipped into the page ===== */
+.atlas-plate {
+  display: block;
+  padding: clamp(0.6rem, 1.2vw, 1rem);
+  background: color-mix(in oklch, var(--color-base-100) 70%, white);
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 35%, transparent);
+  box-shadow: 0 24px 50px -28px var(--atlas-shadow);
+}
+
+[data-theme='golden-hour-dark'] .atlas-plate {
+  background: var(--color-base-200);
+}
+
+.atlas-plate img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  outline: 1px solid color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  outline-offset: -1px;
+}
+
+.atlas-plate figcaption,
+.atlas-plate__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.7rem;
+  color: color-mix(in oklch, var(--color-base-content) 70%, transparent);
+}
+
+a.atlas-plate {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.atlas-plate:hover {
+  transform: rotate(-0.6deg) translateY(-4px);
+}
+
+.atlas-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  border-bottom: 1px solid var(--color-primary);
+  padding-bottom: 0.15em;
+}
+
+.atlas-link:hover {
+  color: var(--color-primary);
+}
+
+/* ===== Gazetteer: the index at the back of the atlas ===== */
+.atlas-gazetteer {
+  columns: 22rem;
+  column-gap: clamp(2rem, 4vw, 4.5rem);
+  column-rule: 1px solid color-mix(in oklch, var(--color-base-content) 22%, transparent);
+}
+
+.atlas-entry {
+  break-inside: avoid;
+  padding-bottom: 2.25rem;
+}
+
+.atlas-entry h3 {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.atlas-entry li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.22rem 0;
+}
+
+/* Dot leaders between the place name and its coordinates. */
+.atlas-entry li::after {
+  content: '';
+  order: 1;
+  flex: 1;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  transform: translateY(-0.25em);
+}
+
+.atlas-entry li > :last-child {
+  order: 2;
+  color: color-mix(in oklch, var(--color-base-content) 65%, transparent);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .atlas-entry li .atlas-mono {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+.atlas-entry li a {
+  color: var(--color-primary);
+  font-style: italic;
+}
+
+.atlas-entry li a:hover {
+  text-decoration: underline;
+}
+
+/* ===== City page ===== */
+.atlas-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border-top: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+}
+
+.atlas-ledger > div {
+  padding: 0.9rem 1rem 1rem 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 15%, transparent);
+}
+
+.atlas-ledger dt {
+  color: color-mix(in oklch, var(--color-base-content) 60%, transparent);
+}
+
+.atlas-ledger dd {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin-top: 0.2rem;
+}
+
+.mdx-block__title {
+  margin: 0;
+}
+
+.mdx-block__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* MDX body: one measured column, tips set out in the margin on wide screens. */
+.atlas-prose {
+  counter-reset: section;
+  max-width: 39rem;
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.atlas-prose > p {
+  margin-bottom: 1.2em;
+}
+
+.atlas-prose > h2 {
+  counter-increment: section;
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 3.2rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 40%, transparent);
+}
+
+.atlas-prose > h2::before {
+  content: '§ ' counter(section, decimal-leading-zero);
+  display: block;
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  margin-bottom: 0.6rem;
+}
+
+/* Drop cap on the opening paragraph. */
+.atlas-prose > blockquote + p::first-letter {
+  float: left;
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 5.2em;
+  line-height: 0.74;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--color-primary);
+}
+
+.atlas-prose blockquote {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  margin: 0 0 2rem;
+  padding-left: 1.2rem;
+  border-left: 2px solid var(--color-primary);
+}
+
+.atlas-prose strong {
+  font-weight: 600;
+}
+
+.atlas-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.atlas-prose th {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid currentColor;
+}
+
+.atlas-prose td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 40%, transparent);
+  vertical-align: top;
+}
+
+.atlas-prose td:last-child,
+.atlas-prose th:last-child {
+  text-align: right;
+  padding-right: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-prose .mdx-block {
+  margin: 2rem 0;
+  padding: 1.1rem 0 1.2rem;
+  border-top: 3px double color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 55%, transparent);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.atlas-prose .mdx-block__title {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 0.7rem;
+}
+
+.atlas-prose .mdx-block ul {
+  list-style: none;
+  padding: 0;
+}
+
+.atlas-prose .mdx-block li {
+  padding: 0.45rem 0 0.45rem 1.6rem;
+  position: relative;
+  border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 30%, transparent);
+}
+
+.atlas-prose .mdx-block li:last-child {
+  border-bottom: 0;
+}
+
+/* Survey triangle as the bullet. */
+.atlas-prose .mdx-block li::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.95rem;
+  width: 0.6rem;
+  height: 0.55rem;
+  background: var(--color-accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Tips: margin notes. Inline on small screens, hung in the right margin from xl. */
+.atlas-prose .mdx-block--tip {
+  border: 0;
+  border-left: 2px solid var(--color-accent);
+  padding: 0.1rem 0 0.1rem 1rem;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: color-mix(in oklch, var(--color-base-content) 82%, transparent);
+}
+
+.atlas-prose .mdx-block--tip .mdx-block__title {
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+@media (min-width: 80rem) {
+  .atlas-prose .mdx-block--tip {
+    float: right;
+    clear: right;
+    width: 15.5rem;
+    margin: 0.3rem -19rem 1.5rem 0;
+  }
+}
+:lang(th) {
+  font-family: var(--font-far-thai), var(--font-atlas-body), serif;
+}
+
+.far-native {
+  margin-top: 0.9rem;
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  line-height: 1.3;
+  color: color-mix(in oklch, var(--color-base-content) 62%, transparent);
+}
+
+.far-native--inline {
+  font-size: 1.15rem;
+  letter-spacing: 0;
+}
+
+/* ===== Page furniture ===== */
+.far-wrap {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.far-section {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+.far-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid currentColor;
+}
+
+.far-section__head h2 {
+  font-size: calc(clamp(2.8rem, 5.5vw, 4.5rem) * var(--far-scale));
+}
+
+.far-section__head p {
+  color: var(--far-faint);
+}
+
+.far-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 1rem;
+}
+
+.far-wordmark {
+  font-size: 1.9rem;
+}
+
+.far-masthead nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+}
+
+/* Search and the day/night switch: one ruled button group at the end of the masthead. */
+.far-tools {
+  display: flex;
+  align-items: center;
+}
+
+.far-tools button {
+  margin-left: -1px;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+  border: 1px solid var(--far-rule);
+}
+
+.far-tools button:hover,
+.far-tools button[aria-expanded='true'],
+.far-dock-controls button:hover,
+.far-dock-controls button[aria-pressed='true'] {
+  background: var(--color-base-content);
+  color: var(--color-base-100);
+}
+
+/* The lookup drops open under the masthead, set like a gazetteer entry. */
+.far-search {
+  flex-basis: 100%;
+  padding-block: 0.75rem 0.5rem;
+}
+
+.far-search__input {
+  width: 100%;
+  padding: 0.4rem 0;
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.2;
+  background: transparent;
+  border-bottom: 2px solid currentColor;
+  outline: none;
+}
+
+.far-search__input:focus-visible {
+  border-bottom-color: var(--color-primary);
+}
+
+.far-search__input::placeholder {
+  color: color-mix(in oklch, var(--color-base-content) 45%, transparent);
+}
+
+.far-search__results {
+  max-width: 44rem;
+  padding: 1rem 0 0;
+  font-size: 1.15rem;
+}
+
+.far-search__results li[data-active] a {
+  text-decoration: underline;
+}
+
+.far-search__none {
+  padding-top: 1rem;
+  color: var(--far-faint);
+}
+
+.far-masthead__note {
+  display: none;
+  color: var(--far-faint);
+}
+
+.far-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 92rem;
+  margin: 3rem auto 0;
+  padding: 2rem clamp(1.25rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--far-rule);
+  color: var(--far-faint);
+}
+
+/* ============================================================
+   The globe. One canvas for the whole direction (see GlobeDock): each
+   page leaves an empty `.far-globe-slot` where it wants it, and the
+   persistent `.far-dock` element is moved into that slot.
+     home          - inside the hero's map frame, the whole globe
+     country, city - top of the left rail, a ringed lens
+   ============================================================ */
+.far-globe-slot {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+/* Reserve the globe's square before the canvas arrives, so nothing jumps. */
+.far-globe-slot:empty {
+  aspect-ratio: 1;
+}
+
+.far-globe-slot--hero {
+  width: min(100%, 42rem);
+}
+
+/* In the rail the lens is kept small enough for two visits to fit under it on a laptop. */
+.far-rail .far-globe-slot {
+  width: min(100%, 17rem);
+}
+
+.far-dock__globe {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.far-dock .globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+/* The lens: a chart inset with a double ring. */
+.far-dock[data-kind='country'] .far-dock__globe,
+.far-dock[data-kind='city'] .far-dock__globe {
+  margin: 7px;
+  background: var(--color-base-100);
+  box-shadow:
+    0 0 0 1px var(--color-base-content),
+    0 0 0 6px var(--color-base-100),
+    0 0 0 7px var(--far-rule),
+    0 1.5rem 3rem -1.2rem var(--atlas-shadow);
+}
+
+.far-dock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-top: 0.25rem;
+}
+
+.far-dock-controls [role='group'] {
+  display: flex;
+}
+
+.far-dock-controls button {
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  border: 1px solid var(--color-base-content);
+  background: var(--color-base-100);
+}
+
+.far-dock-controls [role='group'] button + button {
+  border-left: 0;
+}
+
+.far-dock-controls p {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--far-faint);
+}
+
+.far-dock-controls b {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+::view-transition-group(far-globe) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== Home hero: text and globe side by side, both inside the map frame ===== */
+.far-hero__frame {
+  margin-block: 2.75rem 1rem;
+  padding: 2.5rem 1.25rem 2rem;
+}
+
+.far-hero__grid {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.far-hero__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.far-hero-title {
+  font-size: calc(clamp(3.3rem, 6.6vw, 7.75rem) * var(--far-scale));
+}
+
+@media (min-width: 64rem) {
+  .far-masthead__note {
+    display: block;
+  }
+
+  .far-hero__frame {
+    padding: 3rem 3rem 2.5rem;
+  }
+
+  .far-hero__grid {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+  }
+}
+
+/* ===== The left rail on country and city pages: globe, then visits ===== */
+.far-body {
+  display: grid;
+  gap: 3rem;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.far-rail__caption {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--far-faint);
+}
+
+.far-rail__section {
+  margin-top: 2.25rem;
+}
+
+.far-rail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid currentColor;
+}
+
+.far-rail__head h2 {
+  font-size: calc(2.4rem * var(--far-scale));
+}
+
+.far-rail__head p {
+  color: var(--far-faint);
+}
+
+.far-rail .far-scale {
+  margin: 0.5rem 0 1.5rem;
+  padding-inline: 0.75rem;
+}
+
+.far-rail .far-scale__pins {
+  inset-inline: 0.75rem;
+}
+
+.far-main {
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .far-body {
+    grid-template-columns: minmax(17rem, 4fr) minmax(0, 8fr);
+    align-items: start;
+    gap: clamp(2rem, 4vw, 4.5rem);
+  }
+}
+
+/* Beside the main column the rail pins to the top of the screen once you scroll down to it,
+   on city and country pages alike, and lets go at the end of the section. A rail longer than
+   the screen (many trips) scrolls inside itself, with a thin scrollbar as the cue. */
+@media (min-width: 64rem) {
+  .far-rail {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--color-base-content) 30%, transparent) transparent;
+    /* Room for the lens's ring and shadow inside the scroll box. */
+    margin: -0.75rem;
+    padding: 0.75rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .far-body {
+    grid-template-columns: minmax(18rem, 3.3fr) minmax(0, 8.7fr);
+  }
+}
+
+/* ===== Place cards: a photo in a print frame, the name under it ===== */
+/* Home: every place as a small print, as many across as the screen allows. */
+.far-plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .far-plates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .far-plates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .far-plates {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.far-plate__img {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.far-plate-card figcaption {
+  margin-top: 1.1rem;
+}
+
+.far-plate-card h3 {
+  font-size: calc(clamp(2.4rem, 3.8vw, 3.6rem) * var(--far-scale));
+}
+
+.far-plate-card figcaption .atlas-mono {
+  margin-top: 0.5rem;
+  color: var(--far-faint);
+}
+
+.far-plate-card .far-native {
+  font-size: 1.3rem;
+  margin-top: 0.2rem;
+}
+
+/* The small print: a thinner frame and a name that may run to two lines. */
+.far-plate-card[data-compact] .atlas-plate {
+  padding: 0.5rem;
+}
+
+.far-plate-card[data-compact] .atlas-plate__caption {
+  justify-content: flex-end;
+  padding-top: 0.45rem;
+}
+
+.far-plate-card[data-compact] figcaption {
+  margin-top: 0.75rem;
+}
+
+.far-plate-card[data-compact] h3 {
+  font-size: calc(clamp(1.45rem, 2.3vw, 1.9rem) * var(--far-scale));
+  line-height: 1;
+}
+
+.far-plate-card[data-compact] .far-native {
+  font-size: 1.05rem;
+}
+
+.far-plate-card[data-compact] figcaption .atlas-mono {
+  margin-top: 0.3rem;
+}
+
+.far-entry-link:hover {
+  color: var(--color-primary);
+}
+
+::view-transition-group(.far-plate) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.far-plate),
+::view-transition-new(.far-plate) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ===== Rubber stamps ===== */
+.far-stamp {
+  display: block;
+  width: 100%;
+  mix-blend-mode: var(--far-ink-blend);
+  opacity: 0.9;
+}
+
+.far-stamp text {
+  font-family: var(--font-atlas-mono), ui-monospace, monospace;
+}
+
+.far-stamp__name {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+/* The flag is a colour emoji: the ink filter wears it like the rest of the stamp. */
+.far-stamp__flag {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.far-stamp__date {
+  font-size: 15px;
+}
+
+.far-stamp__date--lg {
+  font-size: 22px;
+}
+
+.far-stamp__note {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+
+.far-stamp__code {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* The page background the stamps sit on: an open passport spread, drawn with the Atlas's inks. */
+.far-spread {
+  display: grid;
+  border-radius: 0.9rem;
+  background: var(--far-card);
+  box-shadow: 0 2.5rem 4rem -2.2rem var(--atlas-shadow);
+}
+
+.far-spread__page {
+  padding: 1.25rem 1.25rem 3.25rem;
+  /* Guilloche: two families of fine rings interfere into a banknote moire. */
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 7px,
+      color-mix(in oklch, var(--color-secondary) 11%, transparent) 7px 8px
+    ),
+    repeating-radial-gradient(
+      circle at 46% 54%,
+      transparent 0 7px,
+      color-mix(in oklch, var(--color-accent) 8%, transparent) 7px 8px
+    );
+}
+
+.far-spread__page + .far-spread__page {
+  border-top: 1px dashed var(--far-rule);
+}
+
+.far-spread__no {
+  color: var(--far-faint);
+}
+
+.far-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+  padding-top: 1rem;
+}
+
+.far-entries li:nth-child(even) {
+  translate: 0 1.4rem;
+}
+
+.far-entries a {
+  display: block;
+  max-width: 12.5rem;
+  margin: 0 auto;
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.far-entries a:hover,
+.far-entries a:focus-visible {
+  scale: 1.08;
+}
+
+@media (min-width: 40rem) {
+  .far-entries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .far-entries li:nth-child(even) {
+    translate: 0 2.2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .far-spread {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .far-spread__page {
+    padding: 1.5rem 2rem 4.25rem;
+  }
+
+  /* The gutter: both pages darken toward the fold. */
+  .far-spread__page:first-child {
+    border-radius: 0.9rem 0 0 0.9rem;
+    box-shadow: inset -2.2rem 0 2.2rem -2rem oklch(0.2 0.03 258 / 0.32);
+  }
+
+  .far-spread__page + .far-spread__page {
+    border-top: 0;
+    border-radius: 0 0.9rem 0.9rem 0;
+    box-shadow: inset 2.2rem 0 2.2rem -2rem oklch(0.2 0.03 258 / 0.32);
+    text-align: right;
+  }
+}
+
+/* ===== Time scale + tickets ===== */
+.far-scale {
+  position: relative;
+  margin: 1rem 0 2.75rem;
+  padding: 2.4rem 1.5rem 0;
+}
+
+.far-scale__pins {
+  position: absolute;
+  inset: 0 1.5rem auto;
+  height: 1.9rem;
+}
+
+.far-scale__pin {
+  position: absolute;
+  bottom: 0;
+  width: calc(0.4rem + var(--weight) * 0.2rem);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow:
+    0 0 0 2px var(--color-base-100),
+    0 0 0 3px var(--color-primary);
+}
+
+/* An unconfirmed trip is drawn hollow. */
+.far-scale__pin[data-draft] {
+  background: var(--color-base-100);
+}
+
+.far-scale__pin::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 0.5rem;
+  background: var(--color-primary);
+}
+
+/* A map scale bar: alternate divisions filled, one division to the year. */
+.far-scale__bar {
+  display: flex;
+  height: 0.7rem;
+  border: 1px solid currentColor;
+}
+
+.far-scale__bar span {
+  flex: 1;
+}
+
+.far-scale__bar span:nth-child(odd) {
+  background: currentColor;
+}
+
+.far-scale__years {
+  position: relative;
+  height: 1.5rem;
+  margin-top: 0.4rem;
+  color: var(--far-faint);
+}
+
+.far-scale__years span {
+  position: absolute;
+  translate: -50% 0;
+}
+
+.far-tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+}
+
+/* Home: every trip in one strip you can scrub through. */
+.far-tickets--strip {
+  display: flex;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem 1.5rem;
+  scroll-snap-type: x proximity;
+}
+
+.far-tickets--strip .far-ticket-wrap {
+  flex: 0 0 18.5rem;
+  scroll-snap-align: start;
+}
+
+/* In the rail: one ticket per row, down the page. */
+.far-tickets--rail {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.far-ticket-wrap {
+  filter: drop-shadow(0 0.3rem 0.45rem color-mix(in oklch, var(--atlas-shadow) 45%, transparent));
+}
+
+.far-ticket {
+  --seam: 5.5rem;
+  --notch: 0.55rem;
+  display: flex;
+  height: 100%;
+  border-radius: 0.4rem;
+  background: var(--far-card);
+  /* Punched notches where the stub tears off. */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--seam)) 0, #0000 97%, #000),
+    radial-gradient(circle var(--notch) at calc(100% - var(--seam)) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--seam)) 0, #0000 97%, #000),
+    radial-gradient(circle var(--notch) at calc(100% - var(--seam)) 100%, #0000 97%, #000);
+  mask-composite: intersect;
+}
+
+.far-ticket__main {
+  flex: 1;
+  min-width: 0;
+  padding: 0.9rem 1.1rem 1.05rem;
+  border-top: 3px double var(--far-rule);
+}
+
+.far-ticket[data-draft] .far-ticket__main {
+  border-top-style: dashed;
+  border-top-width: 1px;
+}
+
+.far-ticket__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--color-primary);
+}
+
+.far-ticket__head span {
+  white-space: nowrap;
+}
+
+.far-ticket__badge {
+  padding: 0 0.4rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  border: 1px solid currentColor;
+  color: var(--color-accent);
+}
+
+.far-ticket__date {
+  margin: 0.4rem 0 0.65rem;
+  font-size: calc(2.3rem * var(--far-scale));
+  line-height: 1;
+}
+
+.far-ticket__stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  line-height: 1.4;
+}
+
+/* A stop with, before it, how it was reached: kept together when the line wraps. */
+.far-ticket__hop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.far-ticket__hop > span,
+.far-ticket__hop > .far-transport {
+  color: var(--color-primary);
+}
+
+.far-transport {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Origin, transport, destination: codes large, city names small under them. */
+.far-ticket__route {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(2.75rem, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.far-ticket__end {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.far-ticket__end:last-child {
+  text-align: right;
+}
+
+.far-ticket__end b {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.far-ticket__end small {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: var(--far-faint);
+}
+
+/* The icon rides a dashed line between the two ends. */
+.far-ticket__via {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: start;
+  height: 1.6rem;
+  color: var(--color-primary);
+}
+
+.far-ticket__via::before,
+.far-ticket__via::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--far-rule);
+}
+
+.far-ticket__stops a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+.far-ticket__stops a:hover {
+  color: var(--color-primary);
+}
+
+.far-ticket__facts {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.far-ticket__facts dt {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--far-faint);
+}
+
+.far-ticket__facts dd {
+  line-height: 1.3;
+}
+
+.far-ticket__stub {
+  flex: 0 0 var(--seam);
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.9rem 0.7rem;
+  border-left: 1px dashed var(--far-rule);
+}
+
+.far-ticket__stub b {
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
+.far-barcode {
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+
+.far-barcode i {
+  flex: none;
+  background: currentColor;
+}
+
+/* ===== Country sheet ===== */
+.far-country-head,
+.far-city-head {
+  padding-block: 2.25rem 3rem;
+}
+
+.far-country-head__text {
+  margin-top: 2.5rem;
+}
+
+.far-city-title {
+  font-size: calc(clamp(4rem, 11vw, 11.5rem) * var(--far-scale));
+  line-height: 0.86;
+}
+
+.far-country-title {
+  position: relative;
+  display: inline-block;
+  margin-top: 1.25rem;
+}
+
+.far-country-stamp {
+  position: absolute;
+  top: -4.25rem;
+  right: -1rem;
+  width: 6.25rem;
+  rotate: 12deg;
+}
+
+/* A lone card stays 22rem wide; several share the row, as many as fit at 16rem or more. */
+.far-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 2.5rem 2rem;
+}
+
+.far-places .far-plate-card {
+  max-width: 22rem;
+}
+
+.far-next a,
+.far-along a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.5rem 0;
+  border-top: 2px solid currentColor;
+}
+
+/* A signpost, not a title: well under the page title, with room for Garamond's descenders. */
+.far-next .atlas-display,
+.far-along .atlas-display {
+  font-size: calc(clamp(2rem, 3.4vw, 3rem) * var(--far-scale));
+  line-height: 1.1;
+  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.far-next a:hover .atlas-display,
+.far-along a:hover .atlas-display {
+  color: var(--color-primary);
+  translate: 0.5rem 0;
+}
+
+.far-next .atlas-mono,
+.far-along .atlas-mono {
+  color: var(--far-faint);
+}
+
+.far-along {
+  display: grid;
+  gap: 0 3rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .far-country-stamp {
+    top: -2.5rem;
+    right: -7.5rem;
+    width: 8.5rem;
+  }
+
+  .far-along {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===== City page ===== */
+.far-city-head__grid {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 64rem) {
+  .far-city-head__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+
+/* The story. Tips become pencil notes in the margin (the Atlas margin note + Passport's hand). */
+.far-prose {
+  margin-inline: auto;
+  font-size: 1.32rem;
+}
+
+.far-prose .mdx-block--tip {
+  rotate: -1.2deg;
+  border-left: 0;
+  padding: 0;
+  font-family: var(--font-far-hand), cursive;
+  font-style: normal;
+  font-size: 1.45rem;
+  line-height: 1.12;
+  color: var(--color-secondary);
+}
+
+.far-prose .mdx-block--tip ~ .mdx-block--tip {
+  rotate: 1deg;
+}
+
+.far-prose .mdx-block--tip .mdx-block__title {
+  margin-bottom: 0.3rem;
+  color: var(--color-accent);
+}
+
+/* Beside the rail there is room for margin notes only on the widest screens. */
+.far-main .far-prose {
+  margin-inline: 0;
+}
+
+@media (min-width: 80rem) and (max-width: 89.99rem) {
+  .far-main .far-prose .mdx-block--tip {
+    float: none;
+    width: auto;
+    margin: 2rem 0;
+  }
+}
+
+/* ===== Postcards ===== */
+.far-postcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 2.75rem 2.25rem;
+  padding-bottom: 1rem;
+}
+
+.far-postcard {
+  display: block;
+  aspect-ratio: 3 / 2;
+  perspective: 1400px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.far-postcard--plain {
+  cursor: default;
+}
+
+.far-postcard:nth-child(3n + 1) {
+  rotate: -1.8deg;
+}
+
+.far-postcard:nth-child(3n + 2) {
+  rotate: 1.4deg;
+  translate: 0 0.9rem;
+}
+
+.far-postcard:nth-child(3n) {
+  rotate: -0.7deg;
+}
+
+.far-postcard__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.12);
+}
+
+.far-postcard[aria-pressed='true'] .far-postcard__inner {
+  transform: rotateY(180deg);
+}
+
+.far-postcard:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 6px;
+}
+
+.far-postcard__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  padding: 0.6rem 0.6rem 2.2rem;
+  backface-visibility: hidden;
+  background: var(--far-card);
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 30%, transparent);
+  box-shadow: 0 1.4rem 2rem -1.2rem var(--atlas-shadow);
+}
+
+.far-postcard__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.far-postcard__caption {
+  position: absolute;
+  inset: auto 0.75rem 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  color: var(--far-faint);
+}
+
+.far-postcard__back {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.9rem;
+  padding: 1rem;
+  transform: rotateY(180deg);
+}
+
+.far-postcard__note {
+  font-family: var(--font-far-hand), cursive;
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  line-height: 1.1;
+  color: var(--color-secondary);
+}
+
+.far-postcard__sign {
+  display: block;
+  margin-top: 0.3rem;
+  text-align: right;
+}
+
+.far-postcard__address {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid color-mix(in oklch, var(--color-base-content) 35%, transparent);
+}
+
+.far-postcard__address .atlas-mono {
+  font-size: 0.6rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 35%, transparent);
+}
+
+.far-postcard__postage {
+  align-self: flex-end;
+  margin-bottom: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 3.4rem;
+  aspect-ratio: 4 / 5;
+  border: 2px dotted currentColor;
+  color: var(--color-accent);
+  font-family: var(--font-atlas-display), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.far-postcard__postage span + span {
+  font-family: var(--font-atlas-mono), monospace;
+  font-size: 0.5rem;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .far-postcard__inner,
+  .far-postcard[aria-pressed='true'] .far-postcard__inner {
+    transform: none;
+  }
+
+  .far-postcard__back {
+    transform: none;
+    opacity: 0;
+  }
+
+  .far-postcard[aria-pressed='true'] .far-postcard__back {
+    opacity: 1;
+  }
+}
