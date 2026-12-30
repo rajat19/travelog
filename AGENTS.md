@@ -14,8 +14,8 @@ paper, contour lines, an ink globe, coordinates as ornament. The site features:
 
 - One live **ink globe** (Canvas 2D, no WebGL) that persists across pages: whole
   on the home page, a lens on country and city pages
-- A **home page** laid out as an atlas: every place as a small print, entry stamps with flags on a passport
-  spread, the journey on a time scale with boarding-pass tickets, a gazetteer
+- A **home page** laid out as an atlas: entry stamps with flags on a passport
+  spread, every place as a small print, the journey on a time scale with boarding-pass tickets, a gazetteer
 - Per-**country** sheets: entry stamp, facts ledger, trips rail, places, essay
 - Per-**city** pages: cover photo, facts ledger, visits rail, the story with
   handwritten margin notes, flip postcards
@@ -58,7 +58,7 @@ travelog/
 ├── src/
 │   ├── app/                       # Next.js App Router pages
 │   │   ├── layout.tsx             # Root layout (fonts, ThemeProvider, Masthead, GlobeDock, footer)
-│   │   ├── page.tsx               # Home (hero globe, places, passport stamps, journey, gazetteer)
+│   │   ├── page.tsx               # Home (hero globe, passport stamps, places, journey, gazetteer)
 │   │   ├── globals.css            # Tailwind imports, the two DaisyUI themes, base rules
 │   │   ├── atlas.css              # The Field Atlas look: .atlas-* and .far-* classes
 │   │   ├── country/[slug]/page.tsx

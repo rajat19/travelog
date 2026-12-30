@@ -61,32 +61,14 @@ export default function Home() {
                   the station, down the last street. This is the record, drawn in ink and corrected
                   against the photographs.
                 </p>
-                <a href="#places" className="atlas-link atlas-mono mt-8 self-start">
-                  Turn to the places <span aria-hidden="true">↓</span>
+                <a href="#passport-stamps" className="atlas-link atlas-mono mt-8 self-start">
+                  Turn to the stamps <span aria-hidden="true">↓</span>
                 </a>
               </div>
               {/* The layout's one globe is moved in here (see GlobeDock): inside the frame. */}
               <div data-globe-slot className="far-globe-slot far-globe-slot--hero" />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ===== Places: every place as a small print, latest visit first ===== */}
-      <section id="places" className="far-wrap far-section">
-        <header className="far-section__head">
-          <h2 className="atlas-display">Places</h2>
-          <p className="atlas-mono">{stats.cities} places · latest visit first</p>
-        </header>
-        <div className="far-plates">
-          {newestFirst.map((city) => (
-            <PlaceCard
-              key={cityId(city)}
-              city={city}
-              compact
-              sizes="(min-width: 80rem) 18vw, (min-width: 64rem) 23vw, (min-width: 40rem) 30vw, 45vw"
-            />
-          ))}
         </div>
       </section>
 
@@ -122,6 +104,24 @@ export default function Home() {
                 })}
               </ul>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== Places: every place as a small print, latest visit first ===== */}
+      <section id="places" className="far-wrap far-section">
+        <header className="far-section__head">
+          <h2 className="atlas-display">Places</h2>
+          <p className="atlas-mono">{stats.cities} places · latest visit first</p>
+        </header>
+        <div className="far-plates">
+          {newestFirst.map((city) => (
+            <PlaceCard
+              key={cityId(city)}
+              city={city}
+              compact
+              sizes="(min-width: 80rem) 18vw, (min-width: 64rem) 23vw, (min-width: 40rem) 30vw, 45vw"
+            />
           ))}
         </div>
       </section>
